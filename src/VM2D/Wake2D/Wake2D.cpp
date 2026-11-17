@@ -296,7 +296,7 @@ bool Wake::MoveInsideMovingBoundary(const Point2D& newPos, const Point2D& oldPos
 
 
 //Проверка пересечения вихрями следа профиля при перемещении
-void Wake::Inside(const std::vector<Point2D>& newPos, Airfoil& afl, bool isMoves, const AirfoilGeometry& oldAfl)
+void Wake::Inside(std::vector<Point2D>& newPos, std::vector<double>& newGam, Airfoil& afl, bool isMoves, const AirfoilGeometry& oldAfl)
 {
 	std::vector<double> gamma;
 	gamma.resize(afl.getNumberOfPanels(), 0.0);
@@ -333,8 +333,17 @@ void Wake::Inside(const std::vector<Point2D>& newPos, Airfoil& afl, bool isMoves
 	for (size_t q = 0; q < through.size(); ++q)
 	if (through[q] > -1)
 	{
+#ifdef SIGMA_MODEL
+		gamma[through[q]] += newGam[q];
+		newGam[q] = 0.0;
+
+		//newPos[q] = 0.5 * (afl.getR(through[q]) + afl.getR(through[q] + 1)) + afl.nrm[through[q]] * W.getPassport().wakeDiscretizationProperties.delta;
+#else
 		gamma[through[q]] += vtx[q].g();
 		vtx[q].g() = 0.0;
+
+		//newPos[q] = 0.5 * (afl.getR(through[q]) + afl.getR(through[q] + 1)) + afl.nrm[through[q]] * W.getPassport().wakeDiscretizationProperties.delta;
+#endif
 	}
 
 	afl.gammaThrough = gamma;	

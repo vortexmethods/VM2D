@@ -1786,15 +1786,19 @@ namespace BHcu
             const int nnodesd, const int nbodiesd, // число всех узлов и листьев дерева облака точек (т.е. среди которых ищем соседей)
             const int2* __restrict Mchildd,        // его топология
             const double* __restrict dev_ptr_r,    // координаты листьев
+            int sizeOfElementObject,
             const int* __restrict MmortonCodesIdxd,// порядок их сортировки
             const double4* __restrict Mlowerupperd,// габариты внутренних узлов
 
-            const int npointsd, const double* __restrict pointsd, //точки наблюдения (для кого ищем соседей) 
-            int sizeOfElement,
+            const int npointsd, 
+            const double* __restrict pointsd, //точки наблюдения (для кого ищем соседей) 
+            int sizeOfElementQuery,
             const int* __restrict MmortonCodesIdxPointsd, //порядок их сортировки
             int* __restrict near)
-    {
-        int k = threadIdx.x + blockIdx.x * blockDim.x;
+        {
+            const int sizeInDoubleObject = sizeOfElementObject / 8;
+            
+            int k = threadIdx.x + blockIdx.x * blockDim.x;
         {
             if (k >= npointsd)
                 return;
@@ -1802,7 +1806,7 @@ namespace BHcu
             int idx = MmortonCodesIdxPointsd[k];
             double2 query;
 
-            switch (sizeOfElement)
+            switch (sizeOfElementQuery)
             {
             case 16:
                 query = ((const double2*)pointsd)[idx];
@@ -1813,6 +1817,14 @@ namespace BHcu
             default:
                 printf("Error in treeClosestPointToPointsCalculationKernel!\n");
             }
+            //ОТЛАДКА
+                /*if (k == 0)
+                {
+                    double4 rootBox = Mlowerupperd[0];
+                    printf("GPU DEBUG k=0: query=(%f, %f), rootBox=(%f, %f, %f, %f), mindist2=%f, minmaxdist2=%f\n",
+                        query.x, query.y, rootBox.x, rootBox.y, rootBox.z, rootBox.w,
+                        mindist2(rootBox, query), minmaxdist2(rootBox, query));
+                }*/
 
             double2 stack[32];
             double2* stack_ptr = stack;
@@ -1850,9 +1862,8 @@ namespace BHcu
                 else
                 {
                     int nL = LR_idx.x - nbodiesd;
-                    double4 pos = *(double4*)(dev_ptr_r + MmortonCodesIdxd[nL] * 4);
-                    //double4 pos = ((const double4*)dev_ptr_r)[MmortonCodesIdxd[nL]];
-                    L_box = make_double4(pos.x, pos.y, pos.z, pos.w); 
+                    double2 pos = *(double2*)(dev_ptr_r + MmortonCodesIdxd[nL] * sizeInDoubleObject);
+                    L_box = make_double4(pos.x, pos.y, pos.x, pos.y); 
                 }
                 
 
@@ -1861,9 +1872,9 @@ namespace BHcu
                 else
                 {
                     int nR = LR_idx.y - nbodiesd;
-                    double4 pos = *(double4*)(dev_ptr_r + MmortonCodesIdxd[nR] * 4);
+                    double2 pos = *(double2*)(dev_ptr_r + MmortonCodesIdxd[nR] * sizeInDoubleObject);
                     //double4 pos = ((const double4*)dev_ptr_r)[MmortonCodesIdxd[nR]];
-                    R_box = make_double4(pos.x, pos.y, pos.z, pos.w);
+                    R_box = make_double4(pos.x, pos.y, pos.x, pos.y);
                 }                
 
                 const double L_mindist2 = mindist2(L_box, query);
@@ -1880,7 +1891,7 @@ namespace BHcu
                     if (isLeftLeaf) // leaf node
                     {
                         int nL = LR_idx.x - nbodiesd;
-                        double4 pos = *(double4*)(dev_ptr_r + MmortonCodesIdxd[nL] * 4);
+                        double2 pos = *(double2*)(dev_ptr_r + MmortonCodesIdxd[nL] * sizeInDoubleObject);
                         double dist2 = (pos.x - query.x) * (pos.x - query.x) + (pos.y - query.y) * (pos.y - query.y);
 
                         if (dist2 <= dist_to_nearest_object)
@@ -1899,7 +1910,7 @@ namespace BHcu
                     if (isRightLeaf) // leaf node
                     {
                         int nR = LR_idx.y - nbodiesd;
-                        double4 pos = *(double4*)(dev_ptr_r + MmortonCodesIdxd[nR] * 4);
+                        double2 pos = *(double2*)(dev_ptr_r + MmortonCodesIdxd[nR] * sizeInDoubleObject);
                         double dist2 = (pos.x - query.x) * (pos.x - query.x) + (pos.y - query.y) * (pos.y - query.y);
 
                         if (dist2 <= dist_to_nearest_object)
@@ -2524,7 +2535,6 @@ namespace BHcu
         int new_n;
         float den;
         float xi_mx, xi_my, lxi_m;
-        float mnog1;
 
         float d1, d2, d3, d4;
         float s1, s2, s3, s4;
@@ -2670,7 +2680,7 @@ namespace BHcu
 
                             vs += gm * expon / (valPif * meanepsj2);
                         }
-                        else if ((d > 0.01f * lenj) || (fabsf(s) > 0.45f * lenj))
+                        else if ((d > 0.01f * lenj) || (fabsf(s) > 0.5f * lenj))
                         {
                             den = (fabsf(s) < 0.5f * lenj) ? d : (fabsf(s) + d - 0.5f * lenj);
                             new_n = (int)min((int)max(ceilf(10.0f * lenj / den), 1.0f), 20);
@@ -2710,19 +2720,11 @@ namespace BHcu
                         {
                             i0 += -valPif * rdi;
 
-                            float argcosh = fabsf(s) * lenj * iDDomRad;
-
-                            float prod = (argcosh < 10.0f) ? expf(-lenj * 0.5f * iDDomRad) * coshf(argcosh) :
-                                0.5f * expf((s - 0.5f * lenj) * iDDomRad);
-
-                            mnog1 = 2.0f * rdi * (1.0f - prod);
+                            float mnog1 = 2.0f * rdi * (1.0f - 0.5f * (expf(-(0.5f * lenj + s) * iDDomRad) + expf(-(0.5f * lenj - s) * iDDomRad)));
                             i3.x += mnog1 * norm.x;
                             i3.y += mnog1 * norm.y;
 
-                            argcosh = fabsf(s) * lenj * iDDomRadVS;
-                            prod = (argcosh < 10.0f) ? expf(-lenj * 0.5f * iDDomRadVS) * coshf(argcosh) :
-                                0.5f * expf((s - 0.5f * lenj) * iDDomRadVS);
-                            mnog1 = 2.0f / iDDomRadVS * (1.0f - prod);
+                            mnog1 = 2.0 / iDDomRadVS * (1.0f - 0.5f * (expf(-(0.5f * lenj + s) * iDDomRadVS) + expf(-(0.5f * lenj - s) * iDDomRadVS)));
                             vs += mnog1 * gm / (valPif * meanepsj2);
                         }
 
@@ -3012,7 +3014,7 @@ namespace BHcu
 
 
     float treeClosestPointToPointsCalculationWrapper(const CudaTreeInfo& treeCloudPointsInfo, const CudaTreeInfo& treeObservPointsInfo, \
-        int elementSize, int* __restrict closeIdxD)
+        int* __restrict closeIdxD)
     {
         cudaEvent_t start, stop;
         float time;
@@ -3025,13 +3027,14 @@ namespace BHcu
         treeClosestPointToPointsCalculationKernel << <(treeObservPointsInfo.nObject + THREADSnear - 1) / THREADSnear, THREADSnear >> > (
             treeCloudPointsInfo.nNode, treeCloudPointsInfo.nObject,
             (int2*)treeCloudPointsInfo.childD,
-            (double*)treeCloudPointsInfo.gabForLeavesD,
+            (double*)treeCloudPointsInfo.objectD,
+            treeCloudPointsInfo.sizeOfElement,
             treeCloudPointsInfo.mortonCodesIdxD,
             (double4*)treeCloudPointsInfo.lowerupperD,
 
             treeObservPointsInfo.nObject,
             (double*)treeObservPointsInfo.objectD,
-            elementSize,
+            treeObservPointsInfo.sizeOfElement,
             treeObservPointsInfo.mortonCodesIdxD,
             closeIdxD
             );

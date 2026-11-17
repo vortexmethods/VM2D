@@ -532,7 +532,7 @@ void Airfoil::GetDiffVelocityI0I3ToSetOfPointsAndViscousStresses(const WakeDataB
 
 	//пороги ближней зоны и разбиение панели (см. описание параметра surfDiffScheme в паспорте)
 	const double nearD = 0.01;
-	const double nearS = 0.45;
+	const double nearS = 0.50;
 	const double splitCoef = 10.0;
 	const int maxSplit = 20;
 
@@ -557,6 +557,9 @@ void Airfoil::GetDiffVelocityI0I3ToSetOfPointsAndViscousStresses(const WakeDataB
 
 		for (size_t j = 0; j < r_.size(); ++j)
 		{
+			//double iDDomRadVS = 1.0 / (std::min(meanEpsOverPanel[j], len[j]));
+			//double DomRadVS2 = sqr(std::min(meanEpsOverPanel[j], len[j]));
+
 			double iDDomRadVS = 1.0 / meanEpsOverPanel[j];
 			double DomRadVS2 = sqr(meanEpsOverPanel[j]);
 
@@ -576,17 +579,35 @@ void Airfoil::GetDiffVelocityI0I3ToSetOfPointsAndViscousStresses(const WakeDataB
 					xi = q * iDDomRad;
 					lxi = xi.length();
 
+#ifdef SIGMA_MODEL
+					expon = exp(-lxi * lxi) * len[j];
+					mn = nrm[j] * expon;
+
+					selfI0[i] += (xi & nrm[j]) * (-expm1(-lxi * lxi)) * len[j] / (2.0 * lxi * lxi);
+					selfI3[i] += mn;
+#else
 					expon = exp(-lxi) * len[j];
 					mn = nrm[j] * expon;
 
 					selfI0[i] += (xi & mn) * (lxi + 1.0) / (lxi * lxi);
 					selfI3[i] += mn;
+#endif
 
 					
 					xi = q * iDDomRadVS;
+#ifdef SIGMA_MODEL
+					lxi = xi.length2();
+#else
 					lxi = xi.length();
+#endif
+
 					expon = exp(-lxi) * len[j];
+
+#ifdef SIGMA_MODEL
+					vs = vtxI.g() * expon / (0.5 * PI * DomRadVS2);
+#else
 					vs = vtxI.g() * expon / (PI * DomRadVS2);
+#endif
 				}
 				else if ((d >= nearD * len[j]) || (fabs(s) > nearS * len[j]))
 				{
@@ -601,6 +622,15 @@ void Airfoil::GetDiffVelocityI0I3ToSetOfPointsAndViscousStresses(const WakeDataB
 					{						
 						xi_m = (vtxI.r() - (getR(j) + h * (m + 0.5))) * iDDomRad;
 						lxi_m = xi_m.length();						
+#ifdef SIGMA_MODEL
+						expon = exp(-lxi_m * lxi_m) * lenj_m;
+
+						mn = nrm[j] * expon;
+						{
+							selfI0[i] += (xi_m & nrm[j]) * (-expm1(-lxi_m * lxi_m)) * lenj_m / (2.0 * lxi_m * lxi_m);
+							selfI3[i] += mn;
+						}
+#else
 						expon = exp(-lxi_m) * lenj_m;
 
 						mn = nrm[j] * expon;
@@ -609,23 +639,60 @@ void Airfoil::GetDiffVelocityI0I3ToSetOfPointsAndViscousStresses(const WakeDataB
 							selfI0[i] += (xi_m & mn) * (lxi_m + 1.0) / (lxi_m * lxi_m);
 							selfI3[i] += mn;
 						}
+#endif					
 
 						xi_m = (vtxI.r() - (getR(j) + h * (m + 0.5))) * iDDomRadVS;
+#ifdef SIGMA_MODEL
+						lxi_m = xi_m.length2();
+#else
 						lxi_m = xi_m.length();
+#endif
 						expon = exp(-lxi_m) * lenj_m;
 
 						vs += expon;
 					}//for m
+					
+#ifdef SIGMA_MODEL
+					vs *= vtxI.g() / (0.5 * PI * DomRadVS2);
+#else
 					vs *= vtxI.g() / (PI * DomRadVS2);
+#endif
 				}
 				else
 				{
-					selfI0[i] += -PI * domRad;
-					double mnog = 2.0 * domRad * (1.0 - exp(-len[j] * iDDomRad / 2.0) * cosh(fabs(s) * len[j] * iDDomRad));
+#ifdef SIGMA_MODEL
+					// вихрь практически на панели?? интеграл exp(-t^2/eps_b^2) dt по панели
+					/*
+					if (d > domRad * 0.5)
+					{
+						std::cout << "  d = " << d << std::endl;
+						std::cout << "eps = " << domRad << std::endl;
+						std::cout << "len = " << len[j] << std::endl;
+						
+						std::cout << "d > domRad * 0.5 !!!" << std::endl;
+						exit(-100);
+					}
+					*/
+
+
+					selfI0[i] += -0.5 * PI * domRad;
+					double mnog = 0.5 * iDDomRad * sqrt(PI) * (sqr(domRad) - 0.0 * sqr(d)) * (erf((0.5 * len[j] + s) * iDDomRad) + erf((0.5 * len[j] - s) * iDDomRad));
 					selfI3[i] += nrm[j] * mnog;
-					
-					mnog = 2.0 / iDDomRadVS * (1.0 - exp(-len[j] * iDDomRadVS / 2.0) * cosh(fabs(s) * len[j] * iDDomRadVS));
-					vs = mnog* vtxI.g() / (PI * DomRadVS2);
+#else
+					selfI0[i] += -PI * domRad;					
+					double mnog = 2.0 * domRad * (1.0 - 0.5 * (exp(-(0.5 * len[j] + s) * iDDomRad) + exp(-(0.5 * len[j] - s) * iDDomRad)));
+					//double mnog = 2.0 * domRad * (1.0 - exp(-len[j] * iDDomRad / 2.0) * cosh(fabs(s) * iDDomRad));
+					selfI3[i] += nrm[j] * mnog;
+#endif
+		
+#ifdef SIGMA_MODEL
+					mnog = 0.5 * iDDomRadVS * sqrt(PI) * (DomRadVS2 - 0.0 * sqr(d)) * (erf((0.5 * len[j] + s) * iDDomRadVS) + erf((0.5 * len[j] - s) * iDDomRadVS));
+					vs = mnog * vtxI.g() / (0.5 * PI * DomRadVS2);
+#else
+					mnog = 2.0 / iDDomRadVS * (1.0 - 0.5 * (exp(-(0.5 * len[j] + s) * iDDomRadVS) + exp(-(0.5 * len[j] - s) * iDDomRadVS)));
+					//mnog = 2.0 / iDDomRadVS * (1.0 - exp(-len[j] * iDDomRadVS / 2.0) * cosh(fabs(s) * iDDomRadVS));					
+					vs = mnog * vtxI.g() / (PI * DomRadVS2);
+#endif
 				}
 			}//if d<50 len 
 
@@ -644,19 +711,19 @@ void Airfoil::GetDiffVelocityI0I3ToSetOfPointsAndViscousStresses(const WakeDataB
 	{
 		domRad = std::max(domainRadius[i], W.getPassport().wakeDiscretizationProperties.getMinEpsAst());
 
-		if (I0[i] != -PI * domRad)
-		{
-			if (selfI0[i] == -PI * domRad)
-			{
-				I0[i] = selfI0[i];
-				I3[i] = selfI3[i];
-			}
-			else
-			{
+		//if (I0[i] != -PI * domRad)
+		//{
+		//	if (selfI0[i] == -PI * domRad)
+		//	{
+		//		I0[i] = selfI0[i];
+		//		I3[i] = selfI3[i];
+		//	}
+		//	else
+		//	{
 				I0[i] += selfI0[i];
 				I3[i] += selfI3[i];
-			}
-		}
+		//	}
+		//}
 	}
 }; //GetDiffVelocityI0I3ToSetOfPointsAndViscousStresses(...)
 

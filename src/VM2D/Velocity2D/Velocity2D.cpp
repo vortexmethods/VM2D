@@ -107,8 +107,17 @@ void Velocity::CalcDiffVeloI1I2()
 		if (fabs(I1) < 1.e-8)
 			wakeVortexesParams.diffVelo[vt] = { 0.0, 0.0 };
 		else
+#ifdef SIGMA_MODEL			
+			wakeVortexesParams.diffVelo[vt] = I2 * (2.0 / I1);	//nu добавится позже в CalcDiffVelo
+#else
 			wakeVortexesParams.diffVelo[vt] = I2 * (1.0 / (I1 * std::max(wakeVortexesParams.epsastWake[vt], W.getPassport().wakeDiscretizationProperties.getMinEpsAst())));
+#endif
 	}	
+
+#ifdef SIGMA_MODEL
+	CalcDeltaGammaSigmaModel();
+	//CalcDeltaGammaSigmaModelFast();
+#endif
 }//CalcDiffVeloI1I2()
 
 
@@ -154,13 +163,15 @@ void Velocity::CalcDiffVeloI0I3()
 		domrad = std::max(wakeVortexesParams.epsastWake[vt], W.getPassport().wakeDiscretizationProperties.getMinEpsAst());
 
 		wakeVortexesParams.I0[vt] *= domrad;
+#ifdef SIGMA_MODEL
+		wakeVortexesParams.I0[vt] += PI * sqr(domrad);
+#else
 		wakeVortexesParams.I0[vt] += DPI * sqr(domrad);
-			
+#endif	
 
 		I3 = wakeVortexesParams.I3[vt];
 		I0 = wakeVortexesParams.I0[vt];
 		
-
 		if (fabs(I0) > 1.e-8)
 			wakeVortexesParams.diffVelo[vt] += I3 * (1.0 / I0);		
 	}
@@ -175,7 +186,7 @@ void Velocity::LimitDiffVelo(std::vector<Point2D>& diffVel)
 	for (size_t i = 0; i < diffVel.size(); ++i)
 	{
 		Point2D& diffV = diffVel[i];		
-
+		
 		if (diffV.length() > 1.5 * W.getPassport().physicalProperties.vRef)
 			diffV.normalize(1.5 * W.getPassport().physicalProperties.vRef);
 	}
@@ -246,8 +257,21 @@ void Velocity::CalcDiffVelo()
 //Вычисление числителей и знаменателей диффузионных скоростей в заданном наборе точек
 void Velocity::CalcDiffVeloI1I2ToSetOfPointsFromWake(const WakeDataBase& pointsDb, const std::vector<double>& domainRadius, const WakeDataBase& vorticesDb, std::vector<double>& I1, std::vector<Point2D>& I2)
 {
+
+	/// \todo Понять природу магической константы 8.0 и синхронизировать с GPU
+#ifdef SIGMA_MODEL
+	const double magicConst = 3.0;
+#else
+	const double magicConst = 8.0;
+#endif
+
 	std::vector<double> selfI1(pointsDb.vtx.size(), 0.0);
 	std::vector<Point2D> selfI2(pointsDb.vtx.size(), { 0.0, 0.0 });	
+
+#ifdef SIGMA_MODEL
+	// domainRadius[j] - радиус j-го вихря
+	const double minEps = W.getPassport().wakeDiscretizationProperties.getMinEpsAst();
+#endif
 
 #pragma warning (push)
 #pragma warning (disable: 4101)
@@ -258,17 +282,21 @@ void Velocity::CalcDiffVeloI1I2ToSetOfPointsFromWake(const WakeDataBase& pointsD
 	double left;
 	double right;
 	double posJx;
+
 #pragma warning (pop)
 
+#ifdef SIGMA_MODEL
+#pragma omp parallel for default(none) shared(selfI1, selfI2, domainRadius, vorticesDb, pointsDb, minEps) private(Rij, rij, expr, diffRadius, domRad, left, right, posJx)
+#else
 #pragma omp parallel for default(none) shared(selfI1, selfI2, domainRadius, vorticesDb, pointsDb) private(Rij, rij, expr, diffRadius, domRad, left, right, posJx)
+#endif
 	for (int i = 0; i < pointsDb.vtx.size(); ++i)
 	{
 		const Vortex2D& vtxI = pointsDb.vtx[i];
 
 		domRad = std::max(domainRadius[i], W.getPassport().wakeDiscretizationProperties.getMinEpsAst());
 
-		/// \todo Понять природу магической константы 8.0 и синхронизировать с GPU
-		diffRadius = 8.0 * domRad;
+		diffRadius = magicConst * domRad;
 
 		left = vtxI.r()[0] - diffRadius;
 		right = vtxI.r()[0] + diffRadius;
@@ -282,13 +310,24 @@ void Velocity::CalcDiffVeloI1I2ToSetOfPointsFromWake(const WakeDataBase& pointsD
 			{
 				Rij = vtxI.r() - vtxJ.r();
 				rij = Rij.length();
+#ifdef SIGMA_MODEL
+				// e_ij = eps_i + eps_j; I1 = sigma_i = sum_j W_ij, I2 = sum_j W_ij (r_i - r_j) / e_ij^2
+				double eij = 0.5 * (domRad + std::max(domainRadius[j], minEps));
+				if (rij < magicConst * eij)
+				{
+					expr = exp(-sqr(rij / eij)) / (PI * sqr(eij));
+					selfI1[i] += expr;
+					selfI2[i] += (expr / sqr(eij)) * Rij;
+				}
+#else
 				if (rij < diffRadius && rij > 1.e-10)
 				{
 					expr = exp(-rij / domRad);
 					selfI2[i] += (vtxJ.g()* expr / rij) * Rij;
 					selfI1[i] += vtxJ.g()*expr;
 				}
-			}//if (rij>1e-6)
+#endif
+			}//if (left < posJx < right)
 		}//for j
 	} // for r
 
@@ -300,11 +339,80 @@ void Velocity::CalcDiffVeloI1I2ToSetOfPointsFromWake(const WakeDataBase& pointsD
 	}
 }//CalcDiffVeloI1I2ToSetOfPointsFromWake(...)
 
+#ifdef SIGMA_MODEL
+// dGamma_i/dt = 2 nu sum_j (Gamma_j - Gamma_i)(s_i + s_j) W_ij / e_ij^2,  s_i = 1 / sigma_i = 1 / I1_i
+void Velocity::CalcDeltaGammaSigmaModel()
+{
+	const double magicConst = 3.0;
+	
+	const std::vector<Vortex2D>& vtx = W.getWake().vtx;
+	const std::vector<double>& eps = wakeVortexesParams.epsastWake;
+	const std::vector<double>& I1 = wakeVortexesParams.I1;
+	const double minEps = W.getPassport().wakeDiscretizationProperties.getMinEpsAst();
+	const double nu = W.getPassport().physicalProperties.nu;
+	const double dt = W.getPassport().timeDiscretizationProperties.dt;
+
+	wakeVortexesParams.dGamma.assign(vtx.size(), 0.0);
+
+#pragma omp parallel 
+	{
+		std::vector<double> dG_loc(vtx.size(), 0.0);
+
+#pragma omp for
+		for (int i = 0; i < (int)vtx.size(); ++i)
+		{
+			const double epsI = std::max(eps[i], minEps);
+			double sum = 0.0;
+			for (size_t j = i+1; j < vtx.size(); ++j)
+			{
+				//if ((int)j == i)
+				//	continue;	//вклад j = i нулевой
+
+				const double eij = 0.5 * (epsI + std::max(eps[j], minEps));
+				const double eij2 = sqr(eij);
+				const double rij2 = (vtx[i].r() - vtx[j].r()).length2();
+				if (rij2 < sqr(magicConst) * eij2)
+				{
+					const double Wij = exp(-rij2 / eij2) / (PI * eij2);
+					sum = (vtx[j].g() - vtx[i].g()) * (1.0 / I1[i] + 1.0 / I1[j]) * Wij / eij2;
+					
+					//if ((fabs(sum * dt) < 0.5 * vtx[j].g()) && (fabs(sum * dt) < 0.5 * vtx[i].g()))
+					//{
+						dG_loc[i] += sum;
+						dG_loc[j] -= sum;
+					//}
+				}
+			}
+			//wakeVortexesParams.dGamma[i] = 2.0 * nu * sum;
+		}
+
+#pragma omp critical
+		{
+			for (int i = 0; i < (int)vtx.size(); ++i)
+				wakeVortexesParams.dGamma[i] += dG_loc[i];
+		}
+	}
+
+#pragma omp parallel for
+	for (int i = 0; i < (int)vtx.size(); ++i)
+		wakeVortexesParams.dGamma[i] *= 2.0 * nu;
+
+}//CalcDeltaGammaSigmaModel()
+#endif
+
 
 //KFU
 //Быстрый расчет числителей и знаменателей диффузионных скоростей вихрей следа от вихрей этого же следа
 void Velocity::CalcDiffVeloI1I2ToWakeFromWakeFast(const WakeDataBase& wakeDb, const std::vector<double>& domainRadius, std::vector<double>& I1, std::vector<Point2D>& I2)
 {
+
+	/// \todo Понять природу магической константы 8.0 и синхронизировать с GPU
+#ifdef SIGMA_MODEL
+	const double magicConst = 3.0;
+#else
+	const double magicConst = 8.0;
+#endif
+
 	const std::vector<Vortex2D>& vtx = wakeDb.vtx;
 	const int n = (int)vtx.size();
 	const double minEpsAst = W.getPassport().wakeDiscretizationProperties.getMinEpsAst();
@@ -313,9 +421,18 @@ void Velocity::CalcDiffVeloI1I2ToWakeFromWakeFast(const WakeDataBase& wakeDb, co
 	tree.Build(n, [&vtx](int i) -> const Point2D& { return vtx[i].r(); });
 
 	std::vector<double> gSorted(n);
+#ifdef SIGMA_MODEL	
+	std::vector<double> epsSorted(n);
+#endif
+
 #pragma omp parallel for
 	for (int k = 0; k < n; ++k)
+	{
 		gSorted[k] = vtx[tree.idx[k]].g();
+#ifdef SIGMA_MODEL	
+		epsSorted[k] = domainRadius[tree.idx[k]];
+#endif
+	}
 
 #pragma omp parallel
 	{
@@ -325,10 +442,10 @@ void Velocity::CalcDiffVeloI1I2ToWakeFromWakeFast(const WakeDataBase& wakeDb, co
 #pragma omp for schedule(dynamic, 4)
 		for (int leaf = 0; leaf < tree.nLeaves; ++leaf)
 		{
-			/// \todo Понять природу магической константы 8.0 и синхронизировать с GPU (см. CalcDiffVeloI1I2ToSetOfPointsFromWake)
+			/// \todo Понять природу магической константы magicConst и синхронизировать с GPU (см. CalcDiffVeloI1I2ToSetOfPointsFromWake)
 			double maxDiffRadius = 0.0;
 			for (int k = tree.LeafBegin(leaf); k < tree.LeafEnd(leaf); ++k)
-				maxDiffRadius = std::max(maxDiffRadius, 8.0 * std::max(domainRadius[tree.idx[k]], minEpsAst));
+				maxDiffRadius = std::max(maxDiffRadius, magicConst * std::max(domainRadius[tree.idx[k]], minEpsAst));
 
 			tree.CollectLeaves(tree.LeafBox(leaf), maxDiffRadius, cand);
 
@@ -338,7 +455,7 @@ void Velocity::CalcDiffVeloI1I2ToWakeFromWakeFast(const WakeDataBase& wakeDb, co
 				const Point2D& posI = tree.pos[k];
 				const double domRad = std::max(domainRadius[i], minEpsAst);
 				const double iDomRad = 1.0 / domRad;
-				const double diffRadius2 = sqr(8.0 * domRad);
+				const double diffRadius2 = sqr(magicConst * domRad);
 
 				double selfI1 = 0.0;
 				Point2D selfI2 = { 0.0, 0.0 };
@@ -352,6 +469,17 @@ void Velocity::CalcDiffVeloI1I2ToWakeFromWakeFast(const WakeDataBase& wakeDb, co
 					{
 						const Point2D Rij = posI - tree.pos[m];
 						const double rij2 = Rij.length2();
+						
+#ifdef SIGMA_MODEL						
+						double eij = 0.5 * (domRad + std::max(epsSorted[m], minEpsAst));
+						double eij2 = sqr(eij);
+						if (rij2 < sqr(magicConst) * eij2)
+						{
+							const double expr = exp(-rij2/eij2) / (PI * eij2);							
+							selfI2 += (expr / eij2) * Rij;
+							selfI1 += expr;
+						}
+#else						
 						if (rij2 < diffRadius2 && rij2 > 1.e-20)
 						{
 							const double rij = sqrt(rij2);
@@ -359,6 +487,7 @@ void Velocity::CalcDiffVeloI1I2ToWakeFromWakeFast(const WakeDataBase& wakeDb, co
 							selfI2 += (expr / rij) * Rij;
 							selfI1 += expr;
 						}
+#endif
 					}
 				}
 
@@ -440,9 +569,107 @@ void Velocity::CalcOmegaFromWakeFast(const WakeDataBase& wakeDb, std::vector<dou
 	}
 }//CalcOmegaFromWakeFast(...)
 
+//KFU
+#ifdef SIGMA_MODEL
+void Velocity::CalcDeltaGammaSigmaModelFast()
+{
+
+	/// \todo Понять природу магической константы magicConst и синхронизировать с GPU
+	const double magicConst = 3.0;
+
+	const std::vector<Vortex2D>& vtx = W.getWake().vtx;
+	const std::vector<double>& eps = wakeVortexesParams.epsastWake;
+	const std::vector<double>& I1 = wakeVortexesParams.I1;
+	const double minEps = W.getPassport().wakeDiscretizationProperties.getMinEpsAst();
+	const double nu = W.getPassport().physicalProperties.nu;
+
+	const int n = (int)vtx.size();	
+	wakeVortexesParams.dGamma.assign(vtx.size(), 0.0);
+
+	NeighborTree tree;
+	tree.Build(n, [&vtx](int i) -> const Point2D& { return vtx[i].r(); });
+
+	std::vector<double> gSorted(n);
+	std::vector<double> epsSorted(n);
+	std::vector<double> i1Sorted(n);
+
+#pragma omp parallel for
+	for (int k = 0; k < n; ++k)
+	{
+		gSorted[k] = vtx[tree.idx[k]].g();
+		epsSorted[k] = eps[tree.idx[k]];
+		i1Sorted[k] = I1[tree.idx[k]];
+	}
+
+#pragma omp parallel
+	{
+		std::vector<int> cand;
+		cand.reserve(256);
+
+		std::vector<double> dG_loc(vtx.size(), 0.0);
+
+#pragma omp for schedule(dynamic, 4)
+		for (int leaf = 0; leaf < tree.nLeaves; ++leaf)
+		{
+			/// \todo Понять природу магической константы magicConst и синхронизировать с GPU (см. CalcDiffVeloI1I2ToSetOfPointsFromWake)
+			double maxDiffRadius = 0.0;
+			for (int k = tree.LeafBegin(leaf); k < tree.LeafEnd(leaf); ++k)
+				maxDiffRadius = std::max(maxDiffRadius, magicConst * std::max(eps[tree.idx[k]], minEps));
+
+			tree.CollectLeaves(tree.LeafBox(leaf), maxDiffRadius, cand);
+
+			for (int k = tree.LeafBegin(leaf); k < tree.LeafEnd(leaf); ++k)
+			{
+				const int i = tree.idx[k];
+				const Point2D& posI = tree.pos[k];
+				const double epsI = std::max(eps[i], minEps);
+				
+				const double diffRadius2 = sqr(magicConst * epsI);
+
+				double sum = 0.0;
+
+				for (int c : cand)
+				{
+					if (tree.LeafBox(c).Dist2(posI) >= diffRadius2)
+						continue;
+
+					for (int m = tree.LeafBegin(c); m < tree.LeafEnd(c); ++m)
+					{
+						if (m < i)
+						{
+							const Point2D Rij = posI - tree.pos[m];
+							const double rij2 = Rij.length2();
+
+							double eij = 0.5 * (epsI + std::max(epsSorted[m], minEps));
+							double eij2 = sqr(eij);
+							if (rij2 < sqr(magicConst) * eij2)
+							{
+								const double Wij = exp(-rij2 / eij2) / (PI * eij2);
+								sum = (gSorted[m] - vtx[i].g()) * (1.0 / i1Sorted[m] + 1.0 / I1[i]) * Wij / eij2;
+								dG_loc[i] += sum;
+								dG_loc[tree.idx[m]] -= sum;
+							}
+						}
+					}
+				}
+				//wakeVortexesParams.dGamma[i] = 2.0 * nu * sum;
+
+			}
+		}//pragma omp for leaf
+
+#pragma omp critical
+		{
+			for (int j = 0; j < (int)vtx.size(); ++j)
+				wakeVortexesParams.dGamma[j] += dG_loc[j]; ///////////////// ????????
+		}
+	}
 
 
-
+#pragma omp parallel for
+	for (int i = 0; i < (int)vtx.size(); ++i)
+		wakeVortexesParams.dGamma[i] *= 2.0 * nu;
+}//CalcDeltaGammaSigmaModelFast(...)
+#endif
 
 
 //Вычисление числителей и знаменателей диффузионных скоростей в заданном наборе точек

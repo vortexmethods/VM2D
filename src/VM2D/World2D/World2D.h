@@ -330,14 +330,14 @@ public:
 		///
 		/// Вызывается в Step()
 		/// \param[out] newPos новые позиции вихрей
-		void MoveVortexes(std::vector<Point2D>& newPos, std::vector<double>* nutPtr = nullptr);
+		void MoveVortexes(std::vector<Point2D>& newPos, std::vector<double>& newGam, std::vector<double>* nutPtr = nullptr);
 
 		/// \brief Проверка проникновения вихрей внутрь  профиля
 		///
 		/// Вызывается в Step()
 		/// \param[in] newPos новые позиции вихрей
 		/// \param[in] oldAirfoil константная ссылка на вектор из умных указателей на старые положения профилей
-		void CheckInside(std::vector<Point2D>& newPos, const std::vector<std::unique_ptr<AirfoilGeometry>>& oldAirfoil);
+		void CheckInside(std::vector<Point2D>& newPos, std::vector<double>& newGam, const std::vector<std::unique_ptr<AirfoilGeometry>>& oldAirfoil);
 
 		/// \brief Перемещение вихрей и профилей на шаге
 		///

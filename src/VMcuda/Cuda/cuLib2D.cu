@@ -767,7 +767,6 @@ __global__ void  CU_calc_I0I3(
 	int new_n;
 	double den;
 	double xi_mx, xi_my, lxi_m;
-	double mnog1;
 	double vs;
 	double meanepsj, iDDomRadVS;
 
@@ -830,7 +829,7 @@ __global__ void  CU_calc_I0I3(
 
 				}					
 				//else if ( (d >= 0 * lenj) || (fabs(s) >= 0 * lenj) )
-				else if ( (d >= 0.01 * lenj) || (fabs(s) > 0.45  * lenj) )
+				else if ( (d >= 0.01 * lenj) || (fabs(s) > 0.5  * lenj) )
 				{
 					//new_n = 100;
 					//new_n = (int)(ceil(5.0 * lenj / q));
@@ -870,20 +869,12 @@ __global__ void  CU_calc_I0I3(
 				{
 					val0 += -valPi * rdi;
 					
-					double argcosh = fabs(s) * lenj * iDDomRad;
-					double prod = (argcosh < 10.0) ? exp(-lenj * 0.5 * iDDomRad) * cosh(argcosh) :
-						0.5 * exp((s - 0.5 * lenj) * iDDomRad);
-
-					mnog1 = 2.0 * rdi * (1.0 - prod);
+					double mnog1 = 2.0 * rdi * (1.0 - 0.5 * (exp(-(0.5 * lenj + s) * iDDomRad) + exp(-(0.5 * lenj - s) * iDDomRad)));
 					val3x += mnog1 * normx;
-					val3y += mnog1 * normy;
+					val3y += mnog1 * normy;					
 
-					argcosh = fabs(s) * lenj * iDDomRadVS;
-					prod = (argcosh < 10.0) ? exp(-lenj * 0.5 * iDDomRadVS) * cosh(argcosh) :
-						0.5 * exp((s - 0.5 * lenj) * iDDomRadVS);
-
-					mnog1 = 2.0 * meanepsj * (1.0 - prod);
-					vs = mnog1 * ptg / (valPi * sqr(meanepsj));
+					mnog1 = 2.0 / iDDomRadVS * (1.0 - 0.5 * (exp(-(0.5 * lenj + s) * iDDomRadVS) + exp(-(0.5 * lenj - s) * iDDomRadVS)));					
+					vs = mnog1 * ptg / (valPi * sqr(meanepsj));					
 				}
 				
 			}//if d<50 len 
@@ -957,7 +948,6 @@ __global__ void  CU_calc_I0I3_optimized(
 	int new_n;
 	double den;
 	double xi_mx, xi_my, lxi_m;
-	double mnog1;
 	double vs;
 	double meanepsj, iDDomRadVS;
 
@@ -1041,7 +1031,7 @@ __global__ void  CU_calc_I0I3_optimized(
 
 				}
 				//else if ( (d >= 0 * lenj) || (fabs(s) >= 0 * lenj) )
-				else if ((d >= 0.01 * lenj) || (fabs(s) > 0.45 * lenj))
+				else if ((d >= 0.01 * lenj) || (fabs(s) > 0.5 * lenj))
 				{
 					//new_n = 100;
 					//new_n = (int)(ceil(5.0 * lenj / q));
@@ -1081,19 +1071,11 @@ __global__ void  CU_calc_I0I3_optimized(
 				{
 					val0 += -valPi * rdi;
 
-					double argcosh = fabs(s) * lenj * iDDomRad;
-					double prod = (argcosh < 10.0) ? exp(-lenj * 0.5 * iDDomRad) * cosh(argcosh) :
-						0.5 * exp((s - 0.5 * lenj) * iDDomRad);
-
-					mnog1 = 2.0 * rdi * (1.0 - prod);
+					double mnog1 = 2.0 * rdi * (1.0 - 0.5 * (exp(-(0.5 * lenj + s) * iDDomRad) + exp(-(0.5 * lenj - s) * iDDomRad)));
 					val3x += mnog1 * normx;
 					val3y += mnog1 * normy;
 
-					argcosh = fabs(s) * lenj * iDDomRadVS;
-					prod = (argcosh < 10.0) ? exp(-lenj * 0.5 * iDDomRadVS) * cosh(argcosh) :
-						0.5 * exp((s - 0.5 * lenj) * iDDomRadVS);
-
-					mnog1 = 2.0 * meanepsj * (1.0 - prod);
+					mnog1 = 2.0 / iDDomRadVS * (1.0 - 0.5 * (exp(-(0.5 * lenj + s) * iDDomRadVS) + exp(-(0.5 * lenj - s) * iDDomRadVS)));
 					vs = mnog1 * ptg / (valPi * sqr(meanepsj));
 				}
 

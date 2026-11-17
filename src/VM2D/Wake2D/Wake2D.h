@@ -89,11 +89,11 @@ namespace VM2D
 		/// Исполняется сразу для всех вихрей в пелене, осуществляет проверку для отдельного профиля
 		/// \n Вихри, попавшие внутрь профиля, получают нулевую циркуляцию, а их "бывшая" циркуляция передается в вектор gammaThrough в структуру данных профиля
 		/// 
-		/// \param[in] newPos константная ссылка на вектор из новых положений вихрей в вихревом следе
+		/// \param[in] newPos ссылка на вектор из новых положений вихрей в вихревом следе
 		/// \param[in] isMoves признак того, что профиль подвижный
 		/// \param[in] oldAfl константная ссылка контролируемый профиль до перемещения (используется, если у профиля стоит признак того, что он движется)
 		/// \param[in,out] afl ссылка на контролируемый профиль (происходит изменение afl->gammaThrough)
-		void Inside(const std::vector<Point2D>& newPos, Airfoil& afl, bool isMoves, const AirfoilGeometry& oldAfl);
+		void Inside(std::vector<Point2D>& newPos, std::vector<double>& newGam, Airfoil& afl, bool isMoves, const AirfoilGeometry& oldAfl);
 		
 		/// \brief Реструктуризация вихревого следа
 		///

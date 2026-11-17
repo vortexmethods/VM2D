@@ -124,7 +124,11 @@ namespace defaults
 	const double defaultSigma0 = 0.0; //значит, рассчитать его по длине панелей как половину средней длины панелей
 
 	/// Коэффициент при вычислении eps_ast по умолчанию
+#ifdef SIGMA_MODEL
+	const double defaultCoefEpsAst = 2.50;
+#else
 	const double defaultCoefEpsAst = 1.25;
+#endif
 
 	/// Радиус вихря по умолчанию
 	const double defaultEpsCol = 0.0; //значит, рассчитать его как 2/3 eps

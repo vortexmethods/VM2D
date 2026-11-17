@@ -88,6 +88,11 @@ namespace VM2D
 
 		/// Вектор характерных радиусов вихревых доменов (eps*)
 		std::vector<double> epsastWake;
+
+#ifdef SIGMA_MODEL
+		/// Вектор скоростей изменения циркуляции вихрей (PSE, sigma-модель)
+		std::vector<double> dGamma;
+#endif
 	};
 
 	/*!
@@ -168,6 +173,11 @@ namespace VM2D
 
 		void CalcDiffVeloI1I2ToWakeFromSheets(const WakeDataBase& pointsDb, const std::vector<double>& domainRadius, const Boundary& bnd, std::vector<double>& I1, std::vector<Point2D>& I2);
 		void CalcDiffVeloI1I2ToWakeFromWake(const WakeDataBase& pointsDb, const std::vector<double>& domainRadius, const WakeDataBase& vorticesDb, std::vector<double>& I1, std::vector<Point2D>& I2);
+#ifdef SIGMA_MODEL
+		/// \brief Скорость изменения циркуляции вихрей следа (PSE, sigma-модель), используется I1 = sigma
+		void CalcDeltaGammaSigmaModel();
+		void CalcDeltaGammaSigmaModelFast();
+#endif
 #if defined(USE_CUDA)
 		void GPUCalcDiffVeloI1I2ToSetOfPointsFromWake(const WakeDataBase& pointsDb, const std::vector<double>& domainRadius, const WakeDataBase& vorticesDb, std::vector<double>& I1, std::vector<Point2D>& I2, bool useMesh = false);
 		void GPUCalcDiffVeloI1I2ToSetOfPointsFromSheets(const WakeDataBase& pointsDb, const std::vector<double>& domainRadius, const Boundary& bnd, std::vector<double>& I1, std::vector<Point2D>& I2, bool useMesh = false);

@@ -201,15 +201,34 @@ World2D::World2D(const VMlib::PassportGen& passport_) :
 				sumLength += getAirfoil(bou).len[pnl];
 			totNumPan += getAirfoil(bou).getNumberOfPanels();
 		}
-		double eps = 0.5 * sumLength / totNumPan;
+#ifdef SIGMA_MODEL
+		double eps = 0.5 * sumLength / (totNumPan * passport.wakeDiscretizationProperties.minVortexPerPanel);
+#else
+		double eps = 0.5 * sumLength / (totNumPan * passport.wakeDiscretizationProperties.minVortexPerPanel);
+#endif
 		getNonConstPassport().wakeDiscretizationProperties.sigma0 = eps;
 		info('i') << "sigma0 = " << getPassport().wakeDiscretizationProperties.sigma0 << " is calculated automatically" << std::endl;
 	}
 
 	if (getPassport().wakeDiscretizationProperties.epscol == 0)
 	{
-		getNonConstPassport().wakeDiscretizationProperties.epscol = (2.0 / 3.0) * getPassport().wakeDiscretizationProperties.sigma0;
+		double sumLength = 0.0;
+		size_t totNumPan = 0;
+		for (size_t bou = 0; bou < getNumberOfAirfoil(); ++bou)
+		{
+			for (size_t pnl = 0; pnl < getAirfoil(bou).getNumberOfPanels(); ++pnl)
+				sumLength += getAirfoil(bou).len[pnl];
+			totNumPan += getAirfoil(bou).getNumberOfPanels();
+		}
+#ifdef SIGMA_MODEL
+		getNonConstPassport().wakeDiscretizationProperties.epscol = (1.0 / 4.0) * sumLength / (totNumPan * passport.wakeDiscretizationProperties.minVortexPerPanel);
 
+#else
+		getNonConstPassport().wakeDiscretizationProperties.epscol = (1.0 / 3.0) * sumLength / (totNumPan * passport.wakeDiscretizationProperties.minVortexPerPanel);
+
+#endif
+
+		
 		info('i') << "epscol = " << getPassport().wakeDiscretizationProperties.epscol << " is calculated automatically" << std::endl;
 	}
 
@@ -821,7 +840,7 @@ void World2D::Step() // ЮИ
 
 
 //Проверка проникновения вихрей внутрь профиля
-void World2D::CheckInside(std::vector<Point2D>& newPos, const std::vector<std::unique_ptr<AirfoilGeometry>>& oldAirfoil)
+void World2D::CheckInside(std::vector<Point2D>& newPos, std::vector<double>& newGam, const std::vector<std::unique_ptr<AirfoilGeometry>>& oldAirfoil)
 {
 	getTimers().start("Inside");
 
@@ -833,7 +852,7 @@ void World2D::CheckInside(std::vector<Point2D>& newPos, const std::vector<std::u
 #if (!defined(USE_CUDA))	
 	nVtxBeforeMerging = newPos.size();
 	for (size_t afl = 0; afl < airfoil.size(); ++afl)
-		wake->Inside(newPos, *airfoil[afl], mechanics[afl]->isMoves, *oldAirfoil[afl]);
+		wake->Inside(newPos, newGam, *airfoil[afl], mechanics[afl]->isMoves, *oldAirfoil[afl]);
 
 
 	//Тренируемся работать с древом панелей
@@ -1023,7 +1042,7 @@ void World2D::CheckInside(std::vector<Point2D>& newPos, const std::vector<std::u
 				{
 					if (hitAflPnl[i].first == afl)
 					{
-						gamma[hitAflPnl[i].second] = wake->vtx[i].g();
+						gamma[hitAflPnl[i].second] += wake->vtx[i].g();
 						wake->vtx[i].g() = 0.0;
 					}
 				}
@@ -1059,34 +1078,49 @@ void World2D::CheckInside(std::vector<Point2D>& newPos, const std::vector<std::u
 	if (wake->vtx.size() > 0)
 	{		
 		//GPU-variant
-		BHcu::CudaTreeInfo cntrTreePnt(getCuda().blocks, tree_T::aux, object_T::point4, scheme_T::noScheme, false);
-		cntrTreePnt.MemoryAllocate(newPos.size());
-		cntrTreePnt.Update(wake->vtx.size(), wake->devVtxPtr);
-		cntrTreePnt.Build();
-
-		BHcu::CudaTreeInfo observTree(getCuda().blocks, tree_T::aux, object_T::point4, scheme_T::noScheme, false);
 		int nObsPoints = 10;
-		
-		std::vector<Vortex2D> obsPoints(nObsPoints * nObsPoints);
-		for (int i=0; i < nObsPoints; ++i)
-			for (int j = 0; j < nObsPoints; ++j)			
-				obsPoints[i * nObsPoints + j].r() = {-1.0 + 2.0 * j / nObsPoints, 1.0 - 2.0 * i / nObsPoints};
+		std::vector<Vortex2D> obsPoints(nObsPoints* nObsPoints);
+		for (int i = 0; i < nObsPoints; ++i)
+
+			for (int j = 0; j < nObsPoints; ++j)
+			{
+				obsPoints[i * nObsPoints + j].r() = { -1.0 + 2.0 * j / nObsPoints, 1.0 - 2.0 * i / nObsPoints };
+				obsPoints[i * nObsPoints + j].g() = 0.0;
+				obsPoints[i * nObsPoints + j].sigma() = 0.0;
+			}
 
 		double* devObsPoints_ptr;
-		cudaMalloc(&devObsPoints_ptr, nObsPoints * nObsPoints * sizeof(double) * 4);
-		cudaMemcpy(devObsPoints_ptr, obsPoints.data(), nObsPoints * nObsPoints * sizeof(double) * 4, cudaMemcpyHostToDevice);
+		cudaMalloc(&devObsPoints_ptr, obsPoints.size() * sizeof(double4));
+		cudaMemcpy(devObsPoints_ptr, obsPoints.data(), obsPoints.size() * sizeof(double4), cudaMemcpyHostToDevice);
 
-		observTree.MemoryAllocate(nObsPoints * nObsPoints);
+		BHcu::CudaTreeInfo observTree(getCuda().blocks, tree_T::aux, object_T::point4, scheme_T::noScheme, false);
+		observTree.MemoryAllocate((int)obsPoints.size());
 		observTree.Update((int)obsPoints.size(), devObsPoints_ptr);
 		observTree.Build();
+		
+		
+		
+		double* devWake_ptr;
+		cudaMalloc(&devWake_ptr, wake->vtx.size() * sizeof(double4));
+		cudaMemcpy(devWake_ptr, wake->vtx.data(), wake->vtx.size() * sizeof(double4), cudaMemcpyHostToDevice);
+
+		BHcu::CudaTreeInfo cntrTreePnt(getCuda().blocks, tree_T::aux, object_T::point4, scheme_T::noScheme, false);
+		cntrTreePnt.MemoryAllocate((int)wake->vtx.size());
+		cntrTreePnt.Update((int)wake->vtx.size(), devWake_ptr);
+		cntrTreePnt.Build();
+		cntrTreePnt.UpwardTraversal(0);
+
+
+
 
 		int* devClosestPoints_ptr;
-		cudaMalloc(&devClosestPoints_ptr, nObsPoints * nObsPoints * sizeof(int));
-		std::vector<int> closestPoints(nObsPoints* nObsPoints);
+		cudaMalloc(&devClosestPoints_ptr, obsPoints.size() * sizeof(int));
+		std::vector<int> closestPoints(obsPoints.size());
 
-		BHcu::treeClosestPointToPointsCalculationWrapper(cntrTreePnt, observTree, 32, devClosestPoints_ptr);
-		cudaMemcpy(closestPoints.data(), devClosestPoints_ptr, nObsPoints* nObsPoints * sizeof(int), cudaMemcpyDeviceToHost);
-				
+		BHcu::treeClosestPointToPointsCalculationWrapper(cntrTreePnt, observTree, devClosestPoints_ptr);
+		cudaMemcpy(closestPoints.data(), devClosestPoints_ptr, obsPoints.size() * sizeof(int), cudaMemcpyDeviceToHost);
+
+		cudaFree(devWake_ptr);
 		cudaFree(devObsPoints_ptr);
 		cudaFree(devClosestPoints_ptr);
 
@@ -1106,19 +1140,10 @@ void World2D::CheckInside(std::vector<Point2D>& newPos, const std::vector<std::u
 		
 		std::vector<int> near(obsPoints.size());
 
-		wakeTreeTest.DownwardTraversalClosestPointToPoints(auxTreePt, near);
-		
-		std::ofstream nearFile(getPassport().dir + "nearFile-" + std::to_string(getCurrentStep())+".txt");
-		for (size_t i = 0; i < obsPoints.size(); ++i)
-			nearFile << obsPoints[i].r()[0] << " " << obsPoints[i].r()[1] << " " << closestPoints[i] << " " << near[i] << '\n';
-		nearFile.close();
-
-		std::ofstream coordFile(getPassport().dir + "coords.txt");
-		for (size_t i = 0; i < wake->vtx.size(); ++i)
-			coordFile << wake->vtx[i].r()[0] << " " << wake->vtx[i].r()[1] << '\n';
-		coordFile.close();
+		wakeTreeTest.DownwardTraversalClosestPointToPoints(auxTreePt, near);	
 	}
 	*/
+
 #endif
 
 	getTimers().stop("Inside");
@@ -1798,7 +1823,7 @@ void World2D::CalcPanelsVeloAndAttachedSheets()
 #include <random>
 
 //Вычисляем новые положения вихрей (в пелене и виртуальных)
-void World2D::MoveVortexes(std::vector<Point2D>& newPos, std::vector<double>* nutPtr)
+void World2D::MoveVortexes(std::vector<Point2D>& newPos, std::vector<double>& newGam, std::vector<double>* nutPtr)
 {
 	//getTimers().start("Move");	
 
@@ -2130,7 +2155,9 @@ void World2D::MoveVortexes(std::vector<Point2D>& newPos, std::vector<double>* nu
 
 	//newPos.clear();
 	newPos.resize(nvt);
-
+#ifdef SIGMA_MODEL
+	newGam.resize(nvt);
+#endif
 
 	// 1. Инициализация генератора случайных чисел (ПСЧГ)
 	//std::random_device rd; // Источник энтропии для инициализации
@@ -2179,6 +2206,10 @@ void World2D::MoveVortexes(std::vector<Point2D>& newPos, std::vector<double>* nu
 #endif
 
 		newPos[i] = wake->vtx[i].r() + (velocity->wakeVortexesParams.convVelo[i] + W + getV0()) * passport.timeDiscretizationProperties.dt;
+#ifdef SIGMA_MODEL
+		//if (fabs(velocity->wakeVortexesParams.dGamma[i] * passport.timeDiscretizationProperties.dt) < 0.5 * wake->vtx[i].g())
+			newGam[i] = wake->vtx[i].g() + velocity->wakeVortexesParams.dGamma[i] * passport.timeDiscretizationProperties.dt;		
+#endif
 
 		//Chorin Random Walk method
 		//newPos[i] = wake->vtx[i].r() + (velocity->wakeVortexesParams.convVelo[i] + getV0()) * passport.timeDiscretizationProperties.dt + Point2D{ d(gen), d(gen) };
@@ -2402,8 +2433,9 @@ void World2D::CalcAndSolveLinearSystem()
 void World2D::WakeAndAirfoilsMotion(bool dynamics, std::vector<double>* nutPtr)
 {
 	std::vector<Point2D> newPos;
+	std::vector<double> newGam;
 
-	MoveVortexes(newPos, nutPtr);
+	MoveVortexes(newPos, newGam, nutPtr);
 
 //#ifdef BRIDGE
 //	double totalForce = 0;
@@ -2492,13 +2524,16 @@ void World2D::WakeAndAirfoilsMotion(bool dynamics, std::vector<double>* nutPtr)
 		bou->virtualWake.vtx.clear();
 	
 
-	CheckInside(newPos, oldAirfoil);
+	CheckInside(newPos, newGam, oldAirfoil);
 		
 
 	//передача новых положений вихрей в пелену	
 	for (size_t i = 0; i < wake->vtx.size(); ++i)
 	{
 		wake->vtx[i].r() = newPos[i];
+#ifdef SIGMA_MODEL
+		wake->vtx[i].g() = newGam[i];
+#endif
 		//wake->vtx[i].sigma() = getPassport().wakeDiscretizationProperties.sigma0;
 	}
 

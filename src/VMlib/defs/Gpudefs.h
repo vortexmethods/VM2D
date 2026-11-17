@@ -49,6 +49,9 @@
 /// мост
 //#define BRIDGE
 
+/// новая диффузионная скорость
+//#define SIGMA_MODEL
+
 //#define TURB
 //#define SPH
 

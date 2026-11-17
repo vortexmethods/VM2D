@@ -70,6 +70,10 @@ if (currentStep % 1 == 0)
 #pragma omp parallel for default(none) private(L,gam,epsAst) shared(R,nPts,delta,c,scale) reduction(+:curCirc) schedule(dynamic,100)
 			for (int j = 0; j < (int)wake->vtx.size(); ++j)
 			{
+#ifdef SIGMA_MODEL
+				if (wake->vtx[j].r().length() < R)
+					curCirc += wake->vtx[j].g();
+#else
 				L = wake->vtx[j].r().length();
 				gam = wake->vtx[j].g();
 				epsAst = scale[c] * velocity->wakeVortexesParams.epsastWake[j];
@@ -107,6 +111,7 @@ if (currentStep % 1 == 0)
 					else
 						curCirc += 0.5 * gam;
 				}//else
+#endif //SIGMA_MODEL
 			}//for j
 
 			circRad[i] = curCirc;

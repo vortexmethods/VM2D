@@ -1117,9 +1117,8 @@ namespace VM2D
                   if (isLeftLeaf) // leaf node
                   {
                       int n = chBoth.first - (int)object.size();
-
-                      // Вместо distance_calculator_point2segment считаем расстояние между точками
-                      double dist2 = (L_box[0] - query[0]) * (L_box[0] - query[0]) + (L_box[1] - query[1]) * (L_box[1] - query[1]);
+                      Point2D point = object[mortonCodesIdx[n]];
+                      double dist2 = (point - query).length2();
                       if (dist2 <= dist_to_nearest_object)
                       {
                           dist_to_nearest_object = dist2;
@@ -1135,9 +1134,9 @@ namespace VM2D
                   if (isRightLeaf) // leaf node
                   {
                       int n = chBoth.second - (int)object.size();
+                      Point2D point = object[mortonCodesIdx[n]];
+                      double dist2 = (point - query).length2();
 
-                      // Вместо distance_calculator_point2segment считаем расстояние между точками
-                      double dist2 = (R_box[0] - query[0]) * (R_box[0] - query[0]) + (R_box[1] - query[1]) * (R_box[1] - query[1]);
                       if (dist2 <= dist_to_nearest_object)
                       {
                           dist_to_nearest_object = dist2;
@@ -1176,7 +1175,6 @@ namespace VM2D
                   }
               }
           }//while depth
-
 
           if (isCntrLeaf)
           {
@@ -1244,16 +1242,16 @@ namespace VM2D
 
           }//while depth
 
+         
           for (int particle = cntrTree.range[k].first; particle <= cntrTree.range[k].second; ++particle)
           {
               Point2D observPoint = cntrTree.object[cntrTree.mortonCodesIdx[particle]];
-
               double currentMinDist2 = 1e+100;
               int indexMinDist = -1;
               for (int i = 0; i < candidates.size(); ++i)
               {
-                  Point4D pos = gabForLeaves[candidates[i]];
-                  double dst2 = (pos[0] - observPoint[0]) * (pos[0] - observPoint[0]) + (pos[1] - observPoint[1]) * (pos[1] - observPoint[1]);
+                  Point2D pos = object[candidates[i]];
+                  double dst2 = (pos - observPoint).length2();
                   if (dst2 < currentMinDist2)
                   {
                       currentMinDist2 = dst2;
