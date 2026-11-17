@@ -1,72 +1,73 @@
 <map id="VM2D::Velocity::CalcDiffVelo" name="VM2D::Velocity::CalcDiffVelo">
-<area shape="rect" id="Node000001" title="Вычисление диффузионных скоростей" alt="" coords="5,689,212,717"/>
-<area shape="rect" id="Node000002" href="$d7/dfe/class_v_m2_d_1_1_velocity.html#a8e81fd75f2fa3af9ab43b50dcd970046" title=" " alt="" coords="280,376,458,420"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="120,687,338,430,340,435,124,690"/>
-<area shape="rect" id="Node000004" href="$d7/dfe/class_v_m2_d_1_1_velocity.html#ad1e05d212fae8a06bd9cf6775b6bf575" title="Вычисление диффузионных скоростей вихрей и виртуальных вихрей в вихревом следе" alt="" coords="280,616,458,660"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="166,686,267,662,263,666,168,691"/>
-<area shape="rect" id="Node000027" href="$d7/dfe/class_v_m2_d_1_1_velocity.html#a15b7ac1972093ca8c7a3e73ac8446abe" title="Контроль больших значений диффузионных скоростей" alt="" coords="264,749,475,777"/>
-<area shape="poly" id="edge34_Node000001_Node000027" title=" " alt="" coords="171,715,293,744,289,747,172,720"/>
-<area shape="rect" id="Node000029" href="$d7/dfe/class_v_m2_d_1_1_velocity.html#ac7ac5871e063f5b69bf21cbe311aaaee" title="Сохранение вязких напряжений" alt="" coords="260,852,479,880"/>
-<area shape="poly" id="edge37_Node000001_Node000029" title=" " alt="" coords="134,715,334,842,330,845,132,720"/>
-<area shape="rect" id="Node000003" href="$d1/de2/_v_mlib_2defs_2defs_8h.html#aa9c30c1d592b3896cac80167bb5c9697" title="Возведение числа в квадрат" alt="" coords="891,5,932,33"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="386,374,444,303,483,261,525,222,594,168,651,131,790,61,878,28,874,31,792,66,654,136,597,173,529,227,487,265,448,306,390,377"/>
-<area shape="rect" id="Node000005" href="$d7/dfe/class_v_m2_d_1_1_velocity.html#a2a6a6e63b271c286e4225e20c590bf13" title=" " alt="" coords="536,566,735,611"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="458,619,523,609,518,611,460,624"/>
-<area shape="rect" id="Node000016" href="$d7/dfe/class_v_m2_d_1_1_velocity.html#a4299b095858b5cebd641fd4c61e2395a" title=" " alt="" coords="540,665,730,710"/>
-<area shape="poly" id="edge15_Node000004_Node000016" title=" " alt="" coords="459,652,527,666,522,667,459,657"/>
-<area shape="rect" id="Node000019" href="$d7/dfe/class_v_m2_d_1_1_velocity.html#a2e63fcf3137a3ba3e76281cf957f17df" title="Быстрый (с деревом поиска соседей) расчет I1 и I2 от вихрей следа в точках этого же следа" alt="" coords="527,237,743,282"/>
-<area shape="poly" id="edge20_Node000004_Node000019" title=" " alt="" coords="384,614,607,296,612,293,388,617"/>
-<area shape="rect" id="Node000006" href="$d7/dfe/class_v_m2_d_1_1_velocity.html#ab6875b58f381978e20135c90f77abfa3" title=" " alt="" coords="791,552,1032,596"/>
-<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="735,581,778,580,773,582,736,586"/>
-<area shape="rect" id="Node000007" href="$de/dfb/struct_v_m2_d_1_1_nb_box.html#a4f51f886fa988a3742219e02d24a9f4f" title=" " alt="" coords="1117,344,1261,372"/>
-<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="924,549,948,513,984,467,1027,421,1078,382,1104,373,1099,375,1081,387,1031,425,988,471,953,516,928,553"/>
-<area shape="rect" id="Node000008" href="$de/dfb/struct_v_m2_d_1_1_nb_box.html#a6c72349be60b428e4dd4b029da323b37" title="Квадрат расстояния до другого прямоугольника (для пустого — бесконечность)." alt="" coords="1112,448,1266,476"/>
-<area shape="poly" id="edge7_Node000006_Node000008" title=" " alt="" coords="950,548,1010,517,1079,486,1107,479,1102,481,1081,491,1012,521,953,553"/>
-<area shape="rect" id="Node000010" href="$de/d8b/class_v_m2_d_1_1_sheet.html#ab3279637a6ea77bfd5a39b89d2fd3447" title=" " alt="" coords="1080,500,1298,528"/>
-<area shape="poly" id="edge9_Node000006_Node000010" title=" " alt="" coords="1017,548,1109,531,1104,532,1019,553"/>
-<area shape="rect" id="Node000011" href="$dd/d6e/class_v_m2_d_1_1_airfoil_geometry.html#af28cbb15d0708a577c265307d7de752e" title="Возврат количества панелей на профиле" alt="" coords="1103,621,1275,666"/>
-<area shape="poly" id="edge10_Node000006_Node000011" title=" " alt="" coords="1004,594,1090,618,1085,618,1004,599"/>
-<area shape="rect" id="Node000012" href="$dd/d6e/class_v_m2_d_1_1_airfoil_geometry.html#a6a15dfcd1ed92fb3f91a5252b49eff54" title="Возврат константной ссылки на вершину профиля" alt="" coords="1103,552,1275,596"/>
-<area shape="poly" id="edge11_Node000006_Node000012" title=" " alt="" coords="1032,571,1090,573,1085,574,1033,576"/>
-<area shape="rect" id="Node000013" href="$d0/d88/classnumvector.html#a8c8bd3c1e2a478e8b0b203c95dbefc64" title="Вычисление 2&#45;нормы (длины) вектора" alt="" coords="1119,793,1259,821"/>
-<area shape="poly" id="edge12_Node000006_Node000013" title=" " alt="" coords="951,594,994,626,1034,667,1050,698,1055,727,1062,753,1069,766,1081,778,1107,796,1102,795,1078,783,1065,769,1057,755,1050,728,1045,700,1029,670,991,630,950,599"/>
-<area shape="rect" id="Node000014" href="$d0/de1/class_v_mlib_1_1_vortex2_d.html#abeef4aba275fe1bd270a360ee86e99a2" title="Функция для доступа к радиус&#45;вектору вихря" alt="" coords="1119,689,1258,717"/>
-<area shape="poly" id="edge13_Node000006_Node000014" title=" " alt="" coords="943,594,1005,636,1081,675,1107,687,1102,686,1079,680,1003,640,942,599"/>
-<area shape="rect" id="Node000015" href="$de/dfb/struct_v_m2_d_1_1_nb_box.html#aa68b2dc97267759821cbbd4c96c933c8" title=" " alt="" coords="1098,396,1280,424"/>
-<area shape="poly" id="edge14_Node000006_Node000015" title=" " alt="" coords="932,549,994,491,1034,460,1078,434,1099,428,1095,430,1081,439,1037,465,997,496,935,553"/>
-<area shape="rect" id="Node000009" href="$de/dfb/struct_v_m2_d_1_1_nb_box.html#a65f0f73458b6054850267e6af50ad2f0" title=" " alt="" coords="1346,448,1518,476"/>
-<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="1265,459,1333,461,1328,462,1266,464"/>
-<area shape="rect" id="Node000017" href="$d7/dfe/class_v_m2_d_1_1_velocity.html#a9d62ab68ad9f30cb51837040128f5965" title="Вычисление числителей и знаменателей диффузионных скоростей в заданном наборе точек" alt="" coords="796,681,1027,726"/>
-<area shape="poly" id="edge16_Node000016_Node000017" title=" " alt="" coords="730,690,783,695,778,696,731,695"/>
-<area shape="poly" id="edge18_Node000017_Node000013" title=" " alt="" coords="990,723,1033,742,1057,761,1081,778,1107,790,1101,790,1078,783,1054,765,1030,747,989,729"/>
-<area shape="poly" id="edge19_Node000017_Node000014" title=" " alt="" coords="1027,701,1106,703,1101,703,1028,706"/>
-<area shape="rect" id="Node000018" href="$d0/de1/class_v_mlib_1_1_vortex2_d.html#ae1f7b56f481da304639163a0365a7c6d" title="Функция для доступа к циркуляции вихря" alt="" coords="1118,741,1260,769"/>
-<area shape="poly" id="edge17_Node000017_Node000018" title=" " alt="" coords="1028,722,1105,739,1100,739,1028,728"/>
-<area shape="poly" id="edge33_Node000019_Node000003" title=" " alt="" coords="655,235,696,186,741,127,754,105,762,85,771,67,790,49,810,37,832,28,878,20,873,23,834,33,812,42,793,53,776,70,766,88,759,107,746,130,700,189,659,238"/>
-<area shape="poly" id="edge28_Node000019_Node000008" title=" " alt="" coords="653,279,711,343,750,376,793,402,869,431,950,449,1028,458,1099,463,1094,464,1027,463,949,454,868,436,790,407,746,380,707,347,653,284"/>
-<area shape="rect" id="Node000020" href="$d3/d36/class_v_m2_d_1_1_neighbor_tree.html#a5f3dae780ebcc6252c9002deb4abe459" title="Построение дерева; getPos(i) возвращает координаты i&#45;й точки" alt="" coords="834,348,989,392"/>
-<area shape="poly" id="edge21_Node000019_Node000020" title=" " alt="" coords="685,279,792,326,830,342,825,342,790,331,685,285"/>
-<area shape="rect" id="Node000021" href="$d3/d36/class_v_m2_d_1_1_neighbor_tree.html#a547377b07e6d1bf59ad9383a4d308aa7" title=" " alt="" coords="1112,206,1266,251"/>
-<area shape="poly" id="edge29_Node000019_Node000021" title=" " alt="" coords="743,279,809,288,882,293,957,292,1031,282,1055,273,1079,261,1101,255,1096,257,1081,266,1057,278,1032,287,958,297,882,298,809,293,744,284"/>
-<area shape="rect" id="Node000022" href="$d3/d36/class_v_m2_d_1_1_neighbor_tree.html#a5dae4f616793c48c8be73a6caff241cd" title=" " alt="" coords="1112,92,1266,136"/>
-<area shape="poly" id="edge31_Node000019_Node000022" title=" " alt="" coords="652,235,720,154,758,116,790,93,828,79,868,71,950,66,1028,72,1099,87,1094,88,1028,78,950,71,869,76,830,85,793,98,762,120,724,158,656,238"/>
-<area shape="rect" id="Node000024" href="$d3/d36/class_v_m2_d_1_1_neighbor_tree.html#aa41d667d4d20c49b4d228dddbdb4d394" title="Список листьев, прямоугольники которых находятся на расстоянии меньше R от прямоугольника q." alt="" coords="834,108,989,152"/>
-<area shape="poly" id="edge27_Node000019_Node000024" title=" " alt="" coords="667,234,723,198,790,162,822,152,818,155,792,167,726,202,670,238"/>
-<area shape="rect" id="Node000025" href="$d3/d36/class_v_m2_d_1_1_neighbor_tree.html#abff45058f64c3f3d3175ee2c609a1f87" title=" " alt="" coords="834,177,989,222"/>
-<area shape="poly" id="edge30_Node000019_Node000025" title=" " alt="" coords="740,234,821,218,817,220,742,239"/>
-<area shape="rect" id="Node000026" href="$d0/d88/classnumvector.html#a6f68eb11e99a7215635d90b410eec857" title="Вычисление квадрата нормы (длины) вектора" alt="" coords="837,245,986,273"/>
-<area shape="poly" id="edge32_Node000019_Node000026" title=" " alt="" coords="743,257,824,258,819,260,745,262"/>
-<area shape="poly" id="edge22_Node000020_Node000007" title=" " alt="" coords="988,364,1104,361,1099,362,990,369"/>
-<area shape="poly" id="edge25_Node000020_Node000015" title=" " alt="" coords="989,378,1085,394,1079,395,989,384"/>
-<area shape="poly" id="edge23_Node000020_Node000021" title=" " alt="" coords="988,349,1030,326,1045,311,1053,295,1062,278,1078,261,1100,251,1096,254,1081,265,1066,281,1058,297,1049,314,1033,331,990,353"/>
-<area shape="poly" id="edge24_Node000020_Node000022" title=" " alt="" coords="952,345,992,317,1030,283,1045,259,1053,238,1061,217,1078,192,1105,165,1134,146,1138,143,1108,169,1082,196,1066,219,1058,240,1050,262,1034,286,995,322,955,349"/>
-<area shape="rect" id="Node000023" href="$d3/d36/class_v_m2_d_1_1_neighbor_tree.html#abeae1878926d5a4b30c941093adc7acf" title=" " alt="" coords="1112,276,1266,320"/>
-<area shape="poly" id="edge26_Node000020_Node000023" title=" " alt="" coords="988,347,1099,321,1094,323,990,352"/>
-<area shape="poly" id="edge35_Node000027_Node000013" title=" " alt="" coords="475,766,1104,800,1102,805,475,771"/>
-<area shape="rect" id="Node000028" href="$d0/d88/classnumvector.html#ad8ae47c439a962678170722c9b0801fb" title="Нормирование вектора на заданную длину" alt="" coords="553,800,717,828"/>
-<area shape="poly" id="edge36_Node000027_Node000028" title=" " alt="" coords="446,775,546,796,541,797,446,780"/>
-<area shape="rect" id="Node000030" href="$dd/d9a/namespace_v_mlib.html#a23aa9866eb62425a522a22882cf81d3a" title="Создание каталога" alt="" coords="536,852,735,880"/>
-<area shape="poly" id="edge38_Node000029_Node000030" title=" " alt="" coords="479,863,523,866,517,866,480,868"/>
-<area shape="rect" id="Node000031" href="$dd/d9a/namespace_v_mlib.html#a720cc161d82a17663aa98c7ba819cd7a" title="Формирование имени файла" alt="" coords="558,904,712,932"/>
-<area shape="poly" id="edge39_Node000029_Node000031" title=" " alt="" coords="444,878,548,900,543,900,444,883"/>
+<area shape="rect" id="Node000001" title="Вычисление диффузионных скоростей" alt="" coords="5,305,212,333"/>
+<area shape="rect" id="Node000002" href="$d7/dfe/class_v_m2_d_1_1_velocity.html#a8e81fd75f2fa3af9ab43b50dcd970046" title=" " alt="" coords="280,97,458,142"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="126,303,328,149,326,154,130,307"/>
+<area shape="rect" id="Node000004" href="$d7/dfe/class_v_m2_d_1_1_velocity.html#ad1e05d212fae8a06bd9cf6775b6bf575" title="Вычисление диффузионных скоростей вихрей и виртуальных вихрей в вихревом следе" alt="" coords="280,266,458,311"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="211,305,267,299,263,302,214,309"/>
+<area shape="rect" id="Node000027" href="$d7/dfe/class_v_m2_d_1_1_velocity.html#a15b7ac1972093ca8c7a3e73ac8446abe" title="Контроль больших значений диффузионных скоростей" alt="" coords="264,335,475,362"/>
+<area shape="poly" id="edge35_Node000001_Node000027" title=" " alt="" coords="211,328,250,334,246,336,213,333"/>
+<area shape="rect" id="Node000029" href="$d7/dfe/class_v_m2_d_1_1_velocity.html#ac7ac5871e063f5b69bf21cbe311aaaee" title="Сохранение вязких напряжений" alt="" coords="260,516,479,544"/>
+<area shape="poly" id="edge38_Node000001_Node000029" title=" " alt="" coords="128,331,341,505,336,507,127,336"/>
+<area shape="rect" id="Node000003" href="$d1/de2/_v_mlib_2defs_2defs_8h.html#aa9c30c1d592b3896cac80167bb5c9697" title="Возведение числа в квадрат" alt="" coords="1168,5,1210,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="458,100,613,73,791,47,996,28,1155,20,1150,22,996,33,792,52,614,78,460,105"/>
+<area shape="rect" id="Node000005" href="$d7/dfe/class_v_m2_d_1_1_velocity.html#a2a6a6e63b271c286e4225e20c590bf13" title=" " alt="" coords="536,266,735,311"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="458,286,523,287,518,290,460,291"/>
+<area shape="rect" id="Node000016" href="$d7/dfe/class_v_m2_d_1_1_velocity.html#a4299b095858b5cebd641fd4c61e2395a" title=" " alt="" coords="540,108,730,152"/>
+<area shape="poly" id="edge15_Node000004_Node000016" title=" " alt="" coords="405,264,526,189,582,159,578,162,528,193,408,268"/>
+<area shape="rect" id="Node000019" href="$d7/dfe/class_v_m2_d_1_1_velocity.html#a2e63fcf3137a3ba3e76281cf957f17df" title="Быстрый (с деревом поиска соседей) расчет I1 и I2 от вихрей следа в точках этого же следа" alt="" coords="527,396,743,440"/>
+<area shape="poly" id="edge21_Node000004_Node000019" title=" " alt="" coords="449,309,480,321,539,352,592,386,587,387,536,356,478,326,450,314"/>
+<area shape="rect" id="Node000006" href="$d7/dfe/class_v_m2_d_1_1_velocity.html#ab6875b58f381978e20135c90f77abfa3" title=" " alt="" coords="791,266,1032,311"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="735,286,778,288,773,289,736,291"/>
+<area shape="rect" id="Node000007" href="$de/dfb/struct_v_m2_d_1_1_nb_box.html#a4f51f886fa988a3742219e02d24a9f4f" title=" " alt="" coords="1117,507,1261,534"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="1017,309,1034,321,1050,343,1057,365,1058,409,1059,451,1066,472,1081,492,1105,509,1099,508,1078,496,1061,474,1053,452,1053,409,1052,366,1045,346,1030,325,1017,314"/>
+<area shape="rect" id="Node000008" href="$de/dfb/struct_v_m2_d_1_1_nb_box.html#a6c72349be60b428e4dd4b029da323b37" title="Квадрат расстояния до другого прямоугольника (для пустого — бесконечность)." alt="" coords="1112,403,1266,430"/>
+<area shape="poly" id="edge7_Node000006_Node000008" title=" " alt="" coords="1011,309,1033,321,1050,338,1058,356,1066,372,1081,388,1100,400,1095,399,1078,392,1061,375,1053,358,1045,341,1030,325,1011,314"/>
+<area shape="rect" id="Node000010" href="$de/d8b/class_v_m2_d_1_1_sheet.html#ab3279637a6ea77bfd5a39b89d2fd3447" title=" " alt="" coords="1080,351,1298,378"/>
+<area shape="poly" id="edge9_Node000006_Node000010" title=" " alt="" coords="993,309,1032,321,1080,337,1110,346,1104,347,1079,342,1031,326,993,314"/>
+<area shape="rect" id="Node000011" href="$dd/d6e/class_v_m2_d_1_1_airfoil_geometry.html#af28cbb15d0708a577c265307d7de752e" title="Возврат количества панелей на профиле" alt="" coords="1103,213,1275,258"/>
+<area shape="poly" id="edge10_Node000006_Node000011" title=" " alt="" coords="1030,263,1090,254,1085,255,1032,268"/>
+<area shape="rect" id="Node000012" href="$dd/d6e/class_v_m2_d_1_1_airfoil_geometry.html#a6a15dfcd1ed92fb3f91a5252b49eff54" title="Возврат константной ссылки на вершину профиля" alt="" coords="1103,282,1275,327"/>
+<area shape="poly" id="edge11_Node000006_Node000012" title=" " alt="" coords="1032,293,1090,298,1085,299,1033,298"/>
+<area shape="rect" id="Node000013" href="$d0/d88/classnumvector.html#a8c8bd3c1e2a478e8b0b203c95dbefc64" title="Вычисление 2&#45;нормы (длины) вектора" alt="" coords="1119,161,1259,189"/>
+<area shape="poly" id="edge12_Node000006_Node000013" title=" " alt="" coords="958,263,1030,226,1054,211,1079,198,1106,191,1101,193,1081,203,1057,216,1033,231,961,268"/>
+<area shape="rect" id="Node000014" href="$d0/de1/class_v_mlib_1_1_vortex2_d.html#abeef4aba275fe1bd270a360ee86e99a2" title="Функция для доступа к радиус&#45;вектору вихря" alt="" coords="1119,109,1258,137"/>
+<area shape="poly" id="edge13_Node000006_Node000014" title=" " alt="" coords="932,263,994,205,1034,174,1078,147,1107,139,1102,141,1081,152,1037,178,997,209,935,268"/>
+<area shape="rect" id="Node000015" href="$de/dfb/struct_v_m2_d_1_1_nb_box.html#aa68b2dc97267759821cbbd4c96c933c8" title=" " alt="" coords="1098,455,1280,482"/>
+<area shape="poly" id="edge14_Node000006_Node000015" title=" " alt="" coords="1016,309,1033,321,1046,336,1053,352,1058,382,1063,412,1069,426,1081,440,1088,447,1083,446,1078,444,1065,429,1057,414,1053,383,1048,353,1042,339,1030,325,1015,314"/>
+<area shape="rect" id="Node000009" href="$de/dfb/struct_v_m2_d_1_1_nb_box.html#a65f0f73458b6054850267e6af50ad2f0" title=" " alt="" coords="1346,403,1518,430"/>
+<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="1265,414,1333,416,1328,417,1266,419"/>
+<area shape="rect" id="Node000017" href="$d7/dfe/class_v_m2_d_1_1_velocity.html#a9d62ab68ad9f30cb51837040128f5965" title="Вычисление числителей и знаменателей диффузионных скоростей в заданном наборе точек" alt="" coords="796,108,1027,152"/>
+<area shape="poly" id="edge16_Node000016_Node000017" title=" " alt="" coords="730,127,783,129,778,131,732,132"/>
+<area shape="poly" id="edge20_Node000017_Node000003" title=" " alt="" coords="991,105,1030,86,1044,76,1053,65,1063,54,1078,43,1116,29,1156,22,1151,24,1118,34,1081,48,1067,58,1057,68,1048,80,1033,91,994,109"/>
+<area shape="poly" id="edge18_Node000017_Node000013" title=" " alt="" coords="1027,146,1106,161,1101,162,1028,151"/>
+<area shape="poly" id="edge19_Node000017_Node000014" title=" " alt="" coords="1027,124,1106,124,1101,126,1028,130"/>
+<area shape="rect" id="Node000018" href="$d0/de1/class_v_mlib_1_1_vortex2_d.html#ae1f7b56f481da304639163a0365a7c6d" title="Функция для доступа к циркуляции вихря" alt="" coords="1118,57,1260,85"/>
+<area shape="poly" id="edge17_Node000017_Node000018" title=" " alt="" coords="1019,104,1107,88,1103,90,1021,109"/>
+<area shape="poly" id="edge34_Node000019_Node000003" title=" " alt="" coords="671,393,709,362,741,322,755,290,760,260,756,203,755,176,757,148,768,121,790,93,810,83,845,72,947,52,1155,22,1151,25,948,57,847,78,812,88,793,97,773,123,763,149,760,176,762,203,765,260,760,291,746,325,712,366,674,397"/>
+<area shape="poly" id="edge29_Node000019_Node000008" title=" " alt="" coords="743,415,1099,416,1094,418,744,420"/>
+<area shape="rect" id="Node000020" href="$d3/d36/class_v_m2_d_1_1_neighbor_tree.html#a5f3dae780ebcc6252c9002deb4abe459" title="Построение дерева; getPos(i) возвращает координаты i&#45;й точки" alt="" coords="834,557,989,602"/>
+<area shape="poly" id="edge22_Node000019_Node000020" title=" " alt="" coords="726,438,745,451,763,474,770,498,776,521,793,542,822,562,817,561,790,547,771,523,765,499,758,477,742,454,725,443"/>
+<area shape="rect" id="Node000021" href="$d3/d36/class_v_m2_d_1_1_neighbor_tree.html#a547377b07e6d1bf59ad9383a4d308aa7" title=" " alt="" coords="1112,697,1266,742"/>
+<area shape="poly" id="edge30_Node000019_Node000021" title=" " alt="" coords="730,438,745,451,765,481,772,511,771,542,767,571,763,600,763,628,772,655,793,681,826,705,862,722,901,734,941,741,1022,744,1093,739,1099,739,1023,749,941,746,900,739,860,727,823,709,789,685,767,658,758,629,758,600,762,571,766,541,767,512,760,483,741,454,729,443"/>
+<area shape="rect" id="Node000022" href="$d3/d36/class_v_m2_d_1_1_neighbor_tree.html#a5dae4f616793c48c8be73a6caff241cd" title=" " alt="" coords="1112,558,1266,603"/>
+<area shape="poly" id="edge32_Node000019_Node000022" title=" " alt="" coords="743,418,812,425,886,438,962,460,1033,492,1049,504,1058,518,1067,531,1081,544,1100,556,1095,555,1078,548,1063,534,1054,521,1045,508,1030,496,960,465,885,443,811,430,744,423"/>
+<area shape="rect" id="Node000024" href="$d3/d36/class_v_m2_d_1_1_neighbor_tree.html#aa41d667d4d20c49b4d228dddbdb4d394" title="Список листьев, прямоугольники которых находятся на расстоянии меньше R от прямоугольника q." alt="" coords="834,626,989,671"/>
+<area shape="poly" id="edge28_Node000019_Node000024" title=" " alt="" coords="729,438,745,451,761,471,768,492,770,533,771,573,779,593,793,612,822,633,817,632,790,616,774,595,766,574,764,534,763,493,756,474,741,454,728,443"/>
+<area shape="rect" id="Node000025" href="$d3/d36/class_v_m2_d_1_1_neighbor_tree.html#abff45058f64c3f3d3175ee2c609a1f87" title=" " alt="" coords="834,336,989,380"/>
+<area shape="poly" id="edge31_Node000019_Node000025" title=" " alt="" coords="740,392,821,377,816,379,742,397"/>
+<area shape="rect" id="Node000026" href="$d0/d88/classnumvector.html#a6f68eb11e99a7215635d90b410eec857" title="Вычисление квадрата нормы (длины) вектора" alt="" coords="837,505,986,533"/>
+<area shape="poly" id="edge33_Node000019_Node000026" title=" " alt="" coords="716,438,745,450,769,468,793,485,828,501,823,501,790,490,766,472,742,455,716,443"/>
+<area shape="poly" id="edge23_Node000020_Node000007" title=" " alt="" coords="988,560,1102,539,1107,538,990,566"/>
+<area shape="poly" id="edge26_Node000020_Node000015" title=" " alt="" coords="988,561,1030,542,1045,530,1053,518,1063,505,1078,493,1091,489,1096,488,1081,497,1067,509,1058,521,1048,534,1033,547,990,566"/>
+<area shape="poly" id="edge24_Node000020_Node000021" title=" " alt="" coords="989,590,1012,599,1033,612,1050,630,1058,648,1066,666,1081,682,1100,696,1095,695,1078,687,1061,668,1053,650,1046,633,1030,616,1010,604,988,595"/>
+<area shape="poly" id="edge25_Node000020_Node000022" title=" " alt="" coords="989,577,1099,580,1093,580,989,582"/>
+<area shape="rect" id="Node000023" href="$d3/d36/class_v_m2_d_1_1_neighbor_tree.html#abeae1878926d5a4b30c941093adc7acf" title=" " alt="" coords="1112,628,1266,672"/>
+<area shape="poly" id="edge27_Node000020_Node000023" title=" " alt="" coords="989,596,1099,627,1094,626,989,601"/>
+<area shape="poly" id="edge36_Node000027_Node000013" title=" " alt="" coords="457,332,477,321,493,305,500,287,508,268,526,252,572,232,635,216,710,203,792,193,961,180,1106,176,1101,178,961,185,793,198,711,208,636,221,574,237,528,256,513,271,505,289,497,308,481,325,460,336"/>
+<area shape="rect" id="Node000028" href="$d0/d88/classnumvector.html#ad8ae47c439a962678170722c9b0801fb" title="Нормирование вектора на заданную длину" alt="" coords="553,464,717,492"/>
+<area shape="poly" id="edge37_Node000027_Node000028" title=" " alt="" coords="388,360,449,405,487,429,528,450,546,459,541,459,526,455,485,434,446,409,388,366"/>
+<area shape="rect" id="Node000030" href="$dd/d9a/namespace_v_mlib.html#a23aa9866eb62425a522a22882cf81d3a" title="Создание каталога" alt="" coords="536,516,735,544"/>
+<area shape="poly" id="edge39_Node000029_Node000030" title=" " alt="" coords="479,527,523,529,517,530,480,532"/>
+<area shape="rect" id="Node000031" href="$dd/d9a/namespace_v_mlib.html#a720cc161d82a17663aa98c7ba819cd7a" title="Формирование имени файла" alt="" coords="558,568,712,596"/>
+<area shape="poly" id="edge40_Node000029_Node000031" title=" " alt="" coords="444,542,548,564,543,565,444,547"/>
 </map>

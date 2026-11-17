@@ -1,11 +1,13 @@
 <map id="VM2D::Velocity::CalcDiffVeloI1I2ToWakeFromWake" name="VM2D::Velocity::CalcDiffVeloI1I2ToWakeFromWake">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,49,196,94"/>
-<area shape="rect" id="Node000002" href="$d7/dfe/class_v_m2_d_1_1_velocity.html#a9d62ab68ad9f30cb51837040128f5965" title="Вычисление числителей и знаменателей диффузионных скоростей в заданном наборе точек" alt="" coords="244,49,475,94"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="196,69,231,71,225,72,196,74"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,76,196,120"/>
+<area shape="rect" id="Node000002" href="$d7/dfe/class_v_m2_d_1_1_velocity.html#a9d62ab68ad9f30cb51837040128f5965" title="Вычисление числителей и знаменателей диффузионных скоростей в заданном наборе точек" alt="" coords="244,76,475,120"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="196,95,230,97,225,99,197,100"/>
 <area shape="rect" id="Node000003" href="$d0/de1/class_v_mlib_1_1_vortex2_d.html#ae1f7b56f481da304639163a0365a7c6d" title="Функция для доступа к циркуляции вихря" alt="" coords="523,5,665,33"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="463,46,511,37,516,36,464,51"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="428,72,533,39,538,38,429,77"/>
 <area shape="rect" id="Node000004" href="$d0/d88/classnumvector.html#a8c8bd3c1e2a478e8b0b203c95dbefc64" title="Вычисление 2&#45;нормы (длины) вектора" alt="" coords="524,57,664,85"/>
-<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="475,69,511,71,506,71,476,74"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="475,82,511,80,506,81,476,87"/>
 <area shape="rect" id="Node000005" href="$d0/de1/class_v_mlib_1_1_vortex2_d.html#abeef4aba275fe1bd270a360ee86e99a2" title="Функция для доступа к радиус&#45;вектору вихря" alt="" coords="524,109,664,137"/>
-<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="463,91,516,106,511,105,463,97"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="475,108,512,114,506,114,475,113"/>
+<area shape="rect" id="Node000006" href="$d1/de2/_v_mlib_2defs_2defs_8h.html#aa9c30c1d592b3896cac80167bb5c9697" title="Возведение числа в квадрат" alt="" coords="574,161,615,189"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="430,118,561,164,556,164,429,123"/>
 </map>

@@ -1,6 +1,6 @@
 <map id="VM2D::World2D::WakeAndAirfoilsMotion" name="VM2D::World2D::WakeAndAirfoilsMotion">
 <area shape="rect" id="Node000001" title="Перемещение вихрей и профилей на шаге" alt="" coords="5,558,243,603"/>
-<area shape="rect" id="Node000002" href="$d3/d00/class_v_m2_d_1_1_world2_d.html#ab4397193aff5c8a3109e5d0585fcd53c" title="Проверка проникновения вихрей внутрь профиля" alt="" coords="297,229,508,257"/>
+<area shape="rect" id="Node000002" href="$d3/d00/class_v_m2_d_1_1_world2_d.html#a4fa1b78b1ce4e26b7d97e897c09178ee" title="Проверка проникновения вихрей внутрь профиля" alt="" coords="297,229,508,257"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="128,557,145,498,176,419,197,377,223,336,254,299,289,266,298,263,294,267,292,271,258,302,228,339,202,380,181,421,150,500,133,559"/>
 <area shape="rect" id="Node000013" href="$db/d0e/class_v_m2_d_1_1_mechanics_rigid_oscill_part.html#a4f055bee35f45c8cc508f8dd111b882e" title="текущий угол поворота профиля" alt="" coords="299,281,506,326"/>
 <area shape="poly" id="edge12_Node000001_Node000013" title=" " alt="" coords="132,557,154,510,188,451,233,389,260,361,289,336,299,331,295,336,292,340,263,364,237,392,192,454,159,513,137,559"/>
@@ -20,7 +20,7 @@
 <area shape="poly" id="edge19_Node000001_Node000020" title=" " alt="" coords="141,600,203,675,245,716,292,752,303,759,297,760,289,756,242,720,199,679,141,606"/>
 <area shape="rect" id="Node000021" href="$db/d0e/class_v_m2_d_1_1_mechanics_rigid_oscill_part.html#a79f09bf78c8c6238b0fd9b1d7b6da11d" title=" " alt="" coords="299,836,506,880"/>
 <area shape="poly" id="edge20_Node000001_Node000021" title=" " alt="" coords="135,601,159,648,192,707,237,769,263,797,292,821,300,827,294,828,289,825,260,800,233,772,188,710,154,651,135,606"/>
-<area shape="rect" id="Node000022" href="$d3/d00/class_v_m2_d_1_1_world2_d.html#a692d75c2a3b0570184a2fe046e9c48ec" title="Вычисляем новые положения вихрей (в пелене и виртуальных)." alt="" coords="291,904,514,932"/>
+<area shape="rect" id="Node000022" href="$d3/d00/class_v_m2_d_1_1_world2_d.html#acd448d116df98bdb1d132f2a536fc844" title="Вычисляем новые положения вихрей (в пелене и виртуальных)." alt="" coords="291,904,514,932"/>
 <area shape="poly" id="edge21_Node000001_Node000022" title=" " alt="" coords="131,601,150,661,181,740,202,781,228,822,258,859,292,890,299,897,293,896,289,895,254,862,223,825,197,784,176,742,145,663,130,606"/>
 <area shape="rect" id="Node000003" href="$d3/d00/class_v_m2_d_1_1_world2_d.html#a4bb03a64c2fa1f064fac02e69c125187" title="Возврат константной ссылки на объект профиля" alt="" coords="590,5,782,33"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="408,228,429,190,462,140,507,88,532,64,561,44,578,36,574,40,563,48,536,68,510,91,467,143,434,193,413,230"/>
