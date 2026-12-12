@@ -116,10 +116,10 @@ World2D::World2D(const VMlib::PassportGen& passport_) :
 		inflTreeWake.reset(new CpuTreeInfo(tree_T::vortex, object_T::point4, scheme_T::noScheme));
 		cntrTreeWake.reset(new CpuTreeInfo(tree_T::contr, object_T::point4, scheme_T::noScheme));
 		cntrTreeVP.reset(new CpuTreeInfo(tree_T::contr, object_T::point2, scheme_T::noScheme));
-		if(passport.numericalSchemes.boundaryCondition.second == 0)
-			cntrTreePnl.reset(new CpuTreeInfo(tree_T::contr, object_T::panel, scheme_T::constScheme));
-		else 
-			cntrTreePnl.reset(new CpuTreeInfo(tree_T::contr, object_T::panel, scheme_T::linScheme));
+		const scheme_T scheme = (passport.numericalSchemes.boundaryCondition.second == 2) ? scheme_T::linScheme : scheme_T::constScheme;
+		cntrTreePnl.reset(new CpuTreeInfo(tree_T::contr, object_T::panel, scheme));
+		inflTreePnlVortex.reset(new CpuTreeInfo(tree_T::vortex, object_T::panel, scheme));
+		inflTreePnlSource.reset(new CpuTreeInfo(tree_T::source, object_T::panel, scheme));
 		break;
 	}
 
@@ -240,12 +240,10 @@ World2D::World2D(const VMlib::PassportGen& passport_) :
 			info('i') << "airfoil #" << afl << " chord = " << prm.chord << " is calculated automatically" << std::endl;
 		}
 
-
-#ifdef USE_CUDA
 	if (getNumberOfAirfoil() > 0)
 		if (passport.numericalSchemes.linearSystemSolver.second == 1 || passport.numericalSchemes.linearSystemSolver.second == 2)
-			cuda.Gmres.reset(new GmresSolver(*this));
-#endif		
+			Gmres.reset(new GmresSolver(*this));
+
 
 	//2026-03-28
 	//считываем массив точек для подсчета и вывода поля скоростей и давлений
@@ -292,12 +290,84 @@ World2D::World2D(const VMlib::PassportGen& passport_) :
 //	CalcAndSolveLinearSystem();
 //}//ZeroStep()
 
-
+//#include "Interpolator.h"
 
 //Основная функция выполнения одного шага по времени
 void World2D::Step() // ЮИ
 {
 	//try {
+	
+	/*
+	std::set<double> setH, setD, setEps;
+	std::vector<double> dataOUT0, dataOUT3;
+
+	std::ifstream interpFile("../src/VMlib/Interpolator/tableFine.txt");
+	while (!interpFile.eof())
+	{
+		double h, d, eps, psi3, psi0;
+		interpFile >> h >> d >> eps >> psi3 >> psi0;
+		setH.insert(h);
+		setD.insert(d);
+		setEps.insert(eps);
+		dataOUT0.push_back(psi0);
+		dataOUT3.push_back(psi3);
+	}
+	interpFile.close();
+
+	//std::cout << "H.size = " << setH.size() << "\n";
+	//std::cout << "D.size = " << setD.size() << "\n";
+	//std::cout << "Eps.size = " << setEps.size() << "\n";
+	//std::cout << "D0.size = " << dataOUT0.size() << "\n";
+	//std::cout << "D3.size = " << dataOUT3.size() << "\n";
+
+	std::vector<double> vecH(setH.begin(), setH.end());
+	std::vector<double> vecD(setD.begin(), setD.end());
+	std::vector<double> vecEps(setEps.begin(), setEps.end());
+
+	VMlib::InterpolatorInitialization<double>grid[] = { {vecH, true, true}, {vecD, true, false}, {vecEps, true, false } };
+	VMlib::MultiArray<double, 3> val0(setH.size(), setD.size(), setEps.size());
+	VMlib::MultiArray<double, 3> val3(setH.size(), setD.size(), setEps.size());
+	int counter = 0;
+	for (int i = 0; i < (int)setH.size(); ++i)
+		for (int j = 0; j < (int)setD.size(); ++j)
+			for (int k = 0; k < (int)setEps.size(); ++k)
+			{
+				val0(i, j, k) = dataOUT0[counter];
+				val3(i, j, k) = dataOUT3[counter];
+				++counter;
+			}
+			
+	VMlib::Interpolator<double, 3> intrpI3({ grid[0], grid[1], grid[2] }, val3);
+	VMlib::Interpolator<double, 3> intrpI0({ grid[0], grid[1], grid[2] }, val0);
+
+
+	auto result3 = intrpI3(numvector<double, 3>{0, 0.0001, 0.0111});
+	auto result0 = intrpI0(numvector<double, 3>{0, 0.0001, 0.0111});
+
+	std::cout << "interp3 = " << result3 << "\n";
+	std::cout << "interp0 = " << result0 << "\n";
+
+		
+	//VMlib::MultiArray<double, 3> MA(3, 4, 5);
+	//for (int i = 0; i < 3; ++i)
+	//	for (int j = 0; j < 4; ++j)
+	//		for (int k = 0; k < 5; ++k)
+	//		{
+	//			//std::array<std::size_t, 3> idx{ i, j, k };
+	//			//MA(idx) = 100 * i + 10 * j + k;
+	//			MA(i, j, k) = 100 * i + 10 * j + k;
+	//		}
+
+	//std::array<int, 3> idx{ 2, 1, 3 };
+	//std::cout << MA(idx) << "\n";
+	//VMlib::InterpolatorInitialization<double>iil[] = { {{1.0,2.0,3.0}, false, false}, {{2.0, 4.0, 8.0, 16.0}, true, false}, {{0.0, 1.0, 1.5, 2.25, 3.375}, true, true } };
+	//VMlib::Interpolator<double, 3> intrp({ iil[0], iil[1], iil[2] }, MA);
+	//auto result = intrp(numvector<double, 3>{2.001, 4.001, 2.25006});
+	//std::cout << "interp = " << result << "\n";
+	//exit(-100500);
+	*/
+
+
 		//Очистка статистики
 		getTimers().resetAll();
 
@@ -318,7 +388,6 @@ void World2D::Step() // ЮИ
 				passport.timeDiscretizationProperties.reviseParameters));
 
 			this->getNonConstPassport().GetReviseParamsFromParser(*revisePspPtr, passport.timeDiscretizationProperties.reviseParameters);
-
 		}
 
 
@@ -448,27 +517,191 @@ void World2D::Step() // ЮИ
 					}
 					*/
 				}
-#else
+#else //CPU - деревья
+				const int order = getPassport().numericalSchemes.nbodyMultipoleOrder;
+
+				//Построение дерева для вихрей
 				if (getWake().vtx.size() > 0)
 				{
 					inflTreeWake->Update(getWake().vtx);
 					inflTreeWake->Build();
-					inflTreeWake->UpwardTraversal(getPassport().numericalSchemes.nbodyMultipoleOrder);
+					inflTreeWake->UpwardTraversal(order);
 				}
-				std::vector<std::pair<Point2D, Point2D>> panels;
-
-				for (size_t bou = 0; bou < getNumberOfAirfoil(); ++bou)
+				if (nTotPan > 0)
 				{
-					const auto& afl = getAirfoil(bou);
+					const bool linScheme = (getPassport().numericalSchemes.boundaryCondition.second == 2);
+					if (getCurrentStep() == 0 || isAnyMovableOrDeformable()) //Строим деревья панелей на 1 шаге или на каждом, если движется или деф.
+					{
+						std::vector<std::pair<Point2D, Point2D>> panels;
+						panels.reserve(nTotPan);
 
-					for (size_t i = 0; i < afl.getNumberOfPanels(); ++i)
-						panels.push_back({ afl.getR(i), afl.getR(i + 1) });
-				}
-				if (panels.size() > 0)
-				{
-					cntrTreePnl->UpdatePanelGeometry(panels, std::max(4, (int)(log2(panels.size())) - 2));
-					cntrTreePnl->Build();
-					cntrTreePnl->UpwardTraversal(getPassport().numericalSchemes.nbodyMultipoleOrder);
+						for (size_t bou = 0; bou < getNumberOfAirfoil(); ++bou)
+						{
+							const auto& afl = getAirfoil(bou);
+
+							for (size_t i = 0; i < afl.getNumberOfPanels(); ++i)
+								panels.push_back({ afl.getR(i), afl.getR(i + 1) });
+						}
+						///////////////////////////////////////////////////////////////////////////////
+						const int estOptLevel = 100500;//std::max(4, (int)log2(panels.size()) - 2);
+						///////////////////////////////////////////////////////////////////////////////
+						// 
+						//Построение дерева для влияющих панелей (вихревых слоев)
+						inflTreePnlVortex->UpdatePanelGeometry(panels);
+						inflTreePnlVortex->Build();
+
+						//Построение контрольного дерева панелей
+						cntrTreePnl->UpdatePanelGeometry(panels, estOptLevel);
+						
+						///\todo ВРЕМЕННО!!!
+						/////////////////////////////////////////////////////////
+						cntrTreePnl->controlCellSize = 7;
+						/////////////////////////////////////////////////////////
+
+						cntrTreePnl->Build();
+						cntrTreePnl->UpwardTraversal(order);
+
+						//Построение дерева для влияющих панелей (источников)
+						if (isAnyMovableOrDeformable())
+						{
+							std::vector<double> sourceSheet, sourceSheetLin;
+							sourceSheet.reserve(nTotPan);
+
+							if (linScheme)
+								sourceSheetLin.reserve(nTotPan);
+
+							//Интенсивности присоединенного слоя источников
+							for (size_t bou = 0; bou < getNumberOfAirfoil(); ++bou)
+							{
+								const auto& afl = getAirfoil(bou);
+								const auto& sheets = getBoundary(bou).sheets;
+
+								for (size_t i = 0; i < afl.getNumberOfPanels(); ++i)
+								{
+									sourceSheet.push_back(sheets.attachedSourceSheet(i, 0));
+
+									if (linScheme)
+										sourceSheetLin.push_back(sheets.attachedSourceSheet(i, 1));
+								}
+							}
+							inflTreePnlSource->UpdatePanelGeometry(panels, estOptLevel);
+							inflTreePnlSource->UpdatePanelAttachedSourceIntensity(sourceSheet, sourceSheetLin);
+							inflTreePnlSource->Build();
+							inflTreePnlSource->UpwardTraversal(order);
+						}
+					}
+					//ДЛЯ ВЛИЯНИЯ ПАНЕЛЬ-ПАНЕЛЬ!!!
+					/*
+					// if (isAnyMovableOrDeformable()) ??? Сверить с GPU 
+					std::vector<double> attachedSheet, attachedSheetLin;
+
+					attachedSheet.reserve(nTotPan);
+
+					if (scheme)
+						attachedSheetLin.reserve(nTotPan);
+
+					for (size_t bou = 0; bou < getNumberOfAirfoil(); ++bou)
+					{
+						const auto& afl = getAirfoil(bou);
+						const auto& sheets = getBoundary(bou).sheets;
+
+						for (size_t i = 0; i < afl.getNumberOfPanels(); ++i)
+						{
+							attachedSheet.push_back(sheets.attachedVortexSheet(i, 0));
+
+							if (scheme)
+								attachedSheetLin.push_back(sheets.attachedVortexSheet(i, 1));
+						}
+					}
+
+					inflTreePnlVortex->UpdatePanelAttachedVortexIntensity(attachedSheet, attachedSheetLin);
+					inflTreePnlVortex->UpwardTraversal(order);
+					*/
+
+					/*/**************** СОХРАНЕНИЕ ДЕРЕВА ПАНЕЛЕЙ **************** //
+					{
+						static bool treeSaved = false;
+
+						if (!treeSaved)
+						{
+							const auto& tree = *cntrTreePnl;
+
+							const int n = (int)tree.object.size();
+
+							std::ofstream fp("circle200/panelGeometry.txt");
+							std::ofstream ft("circle200/panelTree.txt");
+
+							if (fp && ft && n > 0)
+							{
+								// Признак контрольного кластера
+								std::vector<int> isControl(2 * n, 0);
+
+								for (int k : tree.indexControlCells)
+									isControl[k] = 1;
+
+								// 1. Геометрия панелей и коды Морторна
+								fp << "morton\tpanel\tleaf\txA\tyA\txB\tyB\n";
+
+								for (int i = 0; i < n; ++i)
+								{
+									const int idx = tree.mortonCodesIdx[i];
+									const auto& pnl = tree.gabForLeaves[idx];
+
+									fp << i << '\t' << idx << '\t' << n + i << '\t'
+										<< pnl[0] << '\t' << pnl[1] << '\t' << pnl[2] << '\t' << pnl[3] << '\n';
+								}
+
+								// 2. Структура дерева
+								ft << "node\tparent\tleft\tright\tlevel\tfirst\tlast\t"
+								   << "xmin\tymin\txmax\tymax\txc\tyc\tcontrol\n";
+
+								// Внутренние узлы
+								for (int k = 0; k < n - 1; ++k)
+								{
+									const auto& gab = tree.lowerupper[k];
+									const auto& cen = tree.center[k];
+
+									const int first = (k == 0) ? 0 : tree.range[k].first;
+
+									const int last = (k == 0) ? n - 1 : tree.range[k].second;
+
+									ft << k << '\t' << ((k == 0) ? -1 : tree.parent[k]) << '\t'
+										<< tree.child[k].first << '\t' << tree.child[k].second << '\t' << tree.levelUnsort[k] << '\t'
+										<< first << '\t' << last << '\t'
+										<< gab[0] << '\t' << gab[1] << '\t' << gab[2] << '\t' << gab[3] << '\t'
+										<< cen[0] << '\t' << cen[1] << '\t' << isControl[k] << '\n';
+								}
+
+								// Листья дерева
+								for (int i = 0; i < n; ++i)
+								{
+									const int k = n + i;
+
+									const int idx = tree.mortonCodesIdx[i];
+
+									const auto& pnl = tree.gabForLeaves[idx];
+									const auto& cen = tree.object[idx];
+
+									const double xmin = std::min(pnl[0], pnl[2]);
+									const double ymin = std::min(pnl[1], pnl[3]);
+									const double xmax = std::max(pnl[0], pnl[2]);
+									const double ymax = std::max(pnl[1], pnl[3]);
+
+									ft << k << '\t' << ((n == 1) ? -1 : tree.parent[k]) << '\t'
+										<< -1 << '\t' << -1 << '\t' << -1 << '\t'
+										<< i << '\t' << i << '\t'
+										<< xmin << '\t' << ymin << '\t' << xmax << '\t' << ymax << '\t'
+										<< cen[0] << '\t' << cen[1] << '\t' << isControl[k] << '\n';
+								}
+
+								fp.close();
+								ft.close();
+
+								treeSaved = true;
+							}
+						}
+					}
+					//*/
 				}
 #endif
 			}
@@ -540,6 +773,38 @@ void World2D::Step() // ЮИ
 #ifdef USE_CUDA
 				getCuda().inflTreePnlVortex->UpdatePanelFreeAndAttachedVortexIntensity(afl.devFreeVortexSheetPtr, afl.devFreeVortexSheetLinPtr, afl.devAttachedVortexSheetPtr, afl.devAttachedVortexSheetLinPtr);
 				getCuda().inflTreePnlVortex->UpwardTraversal(getPassport().numericalSchemes.nbodyMultipoleOrder);
+#else //CPU-деревья
+				const bool linScheme = (getPassport().numericalSchemes.boundaryCondition.second == 2);
+				std::vector<double> freeSheet, freeSheetLin;
+				std::vector<double> attachedSheet, attachedSheetLin;
+				freeSheet.reserve(nTotPan);
+				attachedSheet.reserve(nTotPan);
+				if (linScheme)
+				{
+					freeSheetLin.reserve(nTotPan);
+					attachedSheetLin.reserve(nTotPan);
+				}
+				//Интенсивности свободного и присоединенного вихревых слоев
+				for (size_t bou = 0; bou < getNumberOfAirfoil(); ++bou)
+				{
+					const auto& afl = getAirfoil(bou);
+					const auto& sheets = getBoundary(bou).sheets;
+
+					for (size_t i = 0; i < afl.getNumberOfPanels(); ++i)
+					{
+						freeSheet.push_back(sheets.freeVortexSheet(i, 0));
+						attachedSheet.push_back(sheets.attachedVortexSheet(i, 0));
+
+						if (linScheme)
+						{
+							freeSheetLin.push_back(sheets.freeVortexSheet(i, 1));
+							attachedSheetLin.push_back(sheets.attachedVortexSheet(i, 1));
+						}
+					}
+				}
+				//Обновление интенсивностей вихревых слоев
+				inflTreePnlVortex->UpdatePanelFreeAndAttachedVortexIntensity(freeSheet, attachedSheet, freeSheetLin, attachedSheetLin);
+				inflTreePnlVortex->UpwardTraversal(getPassport().numericalSchemes.nbodyMultipoleOrder);
 #endif
 			}
 			timerInitialBuild.stop();
@@ -916,12 +1181,11 @@ void World2D::CheckInside(std::vector<Point2D>& newPos, std::vector<double>& new
 	treeTimeFile.close();
 
 	//std::cout << "timeFastNeib = " << timerA.duration() << ", N = " << newPos.size() << "\n";
-	/*
-	std::ofstream closeFile(passport.dir + "closeFile.txt");
-	for (size_t i = 0; i < newPos.size(); ++i)
-		closeFile << newPos[i][0] << " " << newPos[i][1] << " " << closeIndexDist[i].first << "\n";
-	closeFile.close();
-	*/
+	//std::ofstream closeFile(passport.dir + "closeFile.txt");
+	//for (size_t i = 0; i < newPos.size(); ++i)
+	//	closeFile << newPos[i][0] << " " << newPos[i][1] << " " << closeIndexDist[i].first << "\n";
+	//closeFile.close();
+	
 
 	//*/ 
 
@@ -1032,7 +1296,7 @@ void World2D::CheckInside(std::vector<Point2D>& newPos, std::vector<double>& new
 
 		
 				
-		if (getNumberOfAirfoil() == 1)
+		if (getNumberOfAirfoil() >= 1)
 		{
 			//Убийство вихрей об профиль
 			for (size_t afl = 0; afl < airfoil.size(); ++afl)
@@ -1160,55 +1424,36 @@ void World2D::SolveLinearSystem()
 /*
 	if (currentStep == 0)
 	{
-		invMatr = matr;
-		std::ifstream fileMatrix("matrix.txt");
-		int nx, ny;
-		fileMatrix >> nx;
-		fileMatrix >> ny;
-		for (int i = 0; i < matr.rows(); ++i)
+		std::ofstream fileMatrix(passport.dir + "/dbg/matrix.txt");
+		//int nx, ny;
+		//fileMatrix >> nx;
+		//fileMatrix >> ny;
+		fileMatrix.precision(16);
+		for (int i = 0; i < matrReord.rows(); ++i)
 		{
-			for (int j = 0; j < matr.cols(); ++j)
+			for (int j = 0; j < matrReord.cols(); ++j)
 			{
-				fileMatrix >> matr(i, j);
+				fileMatrix << matrReord(i, j) << " ";
 			}
+			fileMatrix << std::endl;
 		}
 		fileMatrix.close();
 	}
-*/
-
-//*
-	//if (currentStep == 0)
-	//{
-	//	std::ofstream fileMatrix(passport.dir + "/dbg/matrix.txt");
-	//	//int nx, ny;
-	//	//fileMatrix >> nx;
-	//	//fileMatrix >> ny;
-	//	fileMatrix.precision(16);
-	//	for (int i = 0; i < matrReord.rows(); ++i)
-	//	{
-	//		for (int j = 0; j < matrReord.cols(); ++j)
-	//		{
-	//			fileMatrix << matrReord(i, j) << " ";
-	//		}
-	//		fileMatrix << std::endl;
-	//	}
-	//	fileMatrix.close();
-	//}
 	
 		
 
-	//{
-	//	std::ofstream fileMatrix(passport.dir + "/dbg/rhs"+std::to_string(currentStep)+".txt");
-	//	//int nx, ny;
-	//	//fileMatrix >> nx;
-	//	//fileMatrix >> ny;
-	//	fileMatrix.precision(16);
-	//	for (int i = 0; i < rhsReord.size(); ++i)
-	//	{			
-	//		fileMatrix << rhsReord(i) << std::endl;
-	//	}
-	//	fileMatrix.close();
-	//}//*/
+	{
+		std::ofstream fileMatrix(passport.dir + "/dbg/rhs"+std::to_string(currentStep)+".txt");
+		//int nx, ny;
+		//fileMatrix >> nx;
+		//fileMatrix >> ny;
+		fileMatrix.precision(16);
+		for (int i = 0; i < rhsReord.size(); ++i)
+		{			
+			fileMatrix << rhsReord(i) << std::endl;
+		}
+		fileMatrix.close();
+	}//*/
 
 	//exit(-100500);
 	
@@ -1270,12 +1515,12 @@ void World2D::SolveLinearSystem()
 
 		//std::cout << " Time in Gauss = " << t1 << std::endl;
 /*
-		std::ofstream solFile(getPassport().dir + "/sol" + std::to_string(currentStep) + "-Gauss.txt");
+		std::ofstream solFile(getPassport().dir + "/dbg/sol" + std::to_string(currentStep) + "-Gauss.txt");
 		solFile.precision(16);
 		for (int i = 0; i < sol.size(); ++i)
 			solFile << sol(i) << std::endl;
 		solFile.close();	
-		exit(10101);
+		//exit(10101);
 //*/
 	}//Gauss
 
@@ -1334,8 +1579,62 @@ void World2D::SolveLinearSystem()
 */
 
 	
+	if (linSystemScheme == 2) // Fast GMRES
+	{
+		int nFullVars = (int)getNumberOfBoundary();
+		for (int i = 0; i < getNumberOfBoundary(); ++i)
+			nFullVars += (int)(boundary[i]->GetUnknownsSize());
 
-	if ((linSystemScheme == 1 || linSystemScheme == 2)) // GMRES
+		std::vector<std::vector<double>> Ggam(getNumberOfBoundary());
+		for (int i = 0; i < getNumberOfBoundary(); ++i)
+			Ggam[i].resize(boundary[i]->GetUnknownsSize());
+
+		std::vector<double> GR(getNumberOfBoundary());
+
+
+		// for fast GMRES
+		std::vector<std::vector<double>> GGrhs(getNumberOfBoundary());
+		int cntrRhs = 0;
+		for (int i = 0; i < getNumberOfBoundary(); ++i)
+			GGrhs[i].resize(boundary[i]->GetUnknownsSize());
+		for (int i = 0; i < getNumberOfBoundary(); ++i)
+			for (int j = 0; j < boundary[i]->GetUnknownsSize(); ++j)
+				GGrhs[i][j] = rhsReord(cntrRhs++);
+
+		std::vector<double> GrhsReg(getNumberOfBoundary());
+		for (int i = 0; i < getNumberOfBoundary(); ++i)
+			GrhsReg[i] = rhsReord[nFullVars - (getNumberOfBoundary() - i)];
+
+
+		int niter;
+		bool linScheme = (passport.numericalSchemes.boundaryCondition.second == 2);
+
+		double time_GMRES = -omp_get_wtime();
+		Gmres->GMRES(Ggam, GR, GGrhs, GrhsReg, niter);//, linScheme);
+		time_GMRES += omp_get_wtime();
+		//std::cout << "Time_GMRES = " << time_GMRES << std::endl;
+
+		sol.resize(nFullVars);
+		int 
+			cntr = 0;
+		for (int i = 0; i < getNumberOfBoundary(); ++i)
+			for (int j = 0; j < boundary[i]->GetUnknownsSize(); ++j)
+				sol(cntr++) = Ggam[i][j] / airfoil[i]->len[j % airfoil[i]->getNumberOfPanels()];
+		for (int i = 0; i < getNumberOfBoundary(); ++i)
+			sol(cntr++) = GR[i];
+
+		/*
+		std::ofstream solFile(getPassport().dir + "/dbg/sol-cpu" + std::to_string(currentStep) + ".txt");
+		solFile.precision(16);
+		for (int i = 0; i < sol.size(); ++i)
+			solFile << sol(i) << std::endl;
+		solFile.close();
+		exit(1010110);
+		//*/
+	}
+	
+
+	if (linSystemScheme == 1) // Direct GMRES
 	{
 		int nFullVars = (int)getNumberOfBoundary();
 		for (int i = 0; i < getNumberOfBoundary(); ++i)
@@ -1360,7 +1659,7 @@ void World2D::SolveLinearSystem()
 		for (int i = 0; i < getNumberOfBoundary(); ++i)
 			Gvsize[i] = (int)(boundary[i]->GetUnknownsSize());
 
-		if (passport.numericalSchemes.linearSystemSolver.second == 1)
+		//if (passport.numericalSchemes.linearSystemSolver.second == 1)
 		{
 			//for direct GMRES
 			std::vector<double> Gmatr(nFullVars * nFullVars);
@@ -1385,65 +1684,18 @@ void World2D::SolveLinearSystem()
 			for (int i = 0; i < getNumberOfBoundary(); ++i)
 				sol(cntr++) = GR[i];
 
-			//std::ofstream solFile(getPassport().dir + "/dbg/sol-direct-gmres" + std::to_string(currentStep) + ".txt");
+			//std::ofstream solFile(getPassport().dir + "/dbg/sol-direct-GMRES" + std::to_string(currentStep) + ".txt");
 			//solFile.precision(16);
 			//for (int i = 0; i < sol.size(); ++i)
 			//	solFile << sol(i) << std::endl;
 			//solFile.close();
-		}
-		if (passport.numericalSchemes.linearSystemSolver.second == 2)
-		{
-			getInfo('e') << "Fast GMRES without CUDA is not implemented" << std::endl;
-			exit(-2);
-		}
+		}		
 #else		
 		if (passport.numericalSchemes.linearSystemSolver.second == 1)
 		{
 			getInfo('e') << "Direct GMRES for CUDA is not implemented" << std::endl;
 			exit(-2);
-		}
-
-		if ( (passport.numericalSchemes.linearSystemSolver.second == 2))
-		{
-			// for fast GMRES
-			std::vector<std::vector<double>> GGrhs(getNumberOfBoundary());
-			int cntrRhs = 0;
-			for (int i = 0; i < getNumberOfBoundary(); ++i)
-				GGrhs[i].resize(boundary[i]->GetUnknownsSize());
-			for (int i = 0; i < getNumberOfBoundary(); ++i)
-				for (int j = 0; j < boundary[i]->GetUnknownsSize(); ++j)
-					GGrhs[i][j] = rhsReord(cntrRhs++);
-
-			std::vector<double> GrhsReg(getNumberOfBoundary());
-			for (int i = 0; i < getNumberOfBoundary(); ++i)
-				GrhsReg[i] = rhsReord[nFullVars - (getNumberOfBoundary() - i)];
-
-
-			int niter;
-			bool linScheme = (passport.numericalSchemes.boundaryCondition.second == 2);
-
-			double time_GMRES = -omp_get_wtime();
-			getNonConstCuda().Gmres->GMRES(Ggam, GR, GGrhs, GrhsReg, niter);//, linScheme);
-			time_GMRES += omp_get_wtime();
-			//std::cout << "Time_GMRES = " << time_GMRES << std::endl;
- 
-			sol.resize(nFullVars);
-			int cntr = 0;
-			for (int i = 0; i < getNumberOfBoundary(); ++i)
-				for (int j = 0; j < boundary[i]->GetUnknownsSize(); ++j)
-					sol(cntr++) = Ggam[i][j] / airfoil[i]->len[j % airfoil[i]->getNumberOfPanels()];
-			for (int i = 0; i < getNumberOfBoundary(); ++i)
-				sol(cntr++) = GR[i];
-			
-			/*
-			std::ofstream solFile(getPassport().dir + "/sol-fast-new-gmres" + std::to_string(currentStep) + ".txt");
-			solFile.precision(16);
-			for (int i = 0; i < sol.size(); ++i)
-				solFile << sol(i) << std::endl;
-			solFile.close();
-			exit(1010110);
-			//*/
-		}		
+		}				
 #endif
 	}
 
@@ -2174,7 +2426,9 @@ void World2D::MoveVortexes(std::vector<Point2D>& newPos, std::vector<double>& ne
 	//checkVel << "i x y epsast Vx Vy Wx Wy corrWx corrWy Om gOmx gOmy\n";
 	//checkVelDyn << "i x y epsast Vx Vy Wx Wy corrWx corrWy Om gOmx gOmy\n";
 	
-//#pragma omp parallel for
+	int cntLargeDeltaG = 0;
+
+#pragma omp parallel for
 	for (int i = 0; i < (int)wake->vtx.size(); ++i)
 	{
 #ifdef SPH
@@ -2208,12 +2462,22 @@ void World2D::MoveVortexes(std::vector<Point2D>& newPos, std::vector<double>& ne
 		newPos[i] = wake->vtx[i].r() + (velocity->wakeVortexesParams.convVelo[i] + W + getV0()) * passport.timeDiscretizationProperties.dt;
 #ifdef SIGMA_MODEL
 		//if (fabs(velocity->wakeVortexesParams.dGamma[i] * passport.timeDiscretizationProperties.dt) < 0.5 * wake->vtx[i].g())
-			newGam[i] = wake->vtx[i].g() + velocity->wakeVortexesParams.dGamma[i] * passport.timeDiscretizationProperties.dt;		
+
+
+		if (fabs(velocity->wakeVortexesParams.dGamma[i] * passport.timeDiscretizationProperties.dt) < 1.0 * passport.wakeDiscretizationProperties.maxGamma)
+			newGam[i] = wake->vtx[i].g() + velocity->wakeVortexesParams.dGamma[i] * passport.timeDiscretizationProperties.dt;
+		else
+#pragma omp atomic
+			++cntLargeDeltaG;
 #endif
 
 		//Chorin Random Walk method
 		//newPos[i] = wake->vtx[i].r() + (velocity->wakeVortexesParams.convVelo[i] + getV0()) * passport.timeDiscretizationProperties.dt + Point2D{ d(gen), d(gen) };
 	}
+
+	if (cntLargeDeltaG)
+		getInfo('t') << "counterLargeDeltaG = " << cntLargeDeltaG << '\n';
+
 	//checkVel.close();
 	//checkVelDyn.close();
 

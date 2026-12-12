@@ -53,7 +53,7 @@ namespace VM2D
 	class Boundary;
 	class WakeDataBase;
 	class World2D;
-	
+	class CpuTreeInfo;
 
 	/*!
 	\brief Структура, определяющая параметры виртуальных вихрей для отдельного профиля
@@ -149,6 +149,8 @@ namespace VM2D
 		virtual double GPUCalcConvVeloToSetOfPointsFromWake(std::unique_ptr<BHcu::CudaTreeInfo>& cntrTree, const WakeDataBase& pointsDb, std::vector<Point2D>& velo, std::vector<double>& domainRadius, bool calcVelo, bool calcRadius) = 0;
 		virtual void GPUCalcConvVelocityToSetOfPointsFromSheets(std::unique_ptr<BHcu::CudaTreeInfo>& cntrTree, const WakeDataBase& pointsDb, std::vector<Point2D>& velo) const = 0;
 #endif
+		/// FAST: Вычисление конвективных скоростей в заданном наборе точек от слоев вихрей и источников
+		void CPUCalcConvVeloToSetOfPointsFromSheets(CpuTreeInfo& cntrTree, std::vector<Point2D>& velo) const;
 
 		/// Вычисление скоростей в точках wakeVP
 		virtual void CalcVeloToWakeVP();
@@ -179,8 +181,11 @@ namespace VM2D
 		void CalcDeltaGammaSigmaModelFast();
 #endif
 #if defined(USE_CUDA)
-		void GPUCalcDiffVeloI1I2ToSetOfPointsFromWake(const WakeDataBase& pointsDb, const std::vector<double>& domainRadius, const WakeDataBase& vorticesDb, std::vector<double>& I1, std::vector<Point2D>& I2, bool useMesh = false);
-		void GPUCalcDiffVeloI1I2ToSetOfPointsFromSheets(const WakeDataBase& pointsDb, const std::vector<double>& domainRadius, const Boundary& bnd, std::vector<double>& I1, std::vector<Point2D>& I2, bool useMesh = false);
+		void GPUCalcDiffVeloI1I2ToSetOfPointsFromWake(const WakeDataBase& pointsDb, const std::vector<double>& domainRadius, const WakeDataBase& vorticesDb, std::vector<double>& I1, std::vector<Point2D>& I2);
+		void GPUCalcDiffVeloI1I2ToSetOfPointsFromWakeNBRfloat(const WakeDataBase& pointsDb, const std::vector<double>& domainRadius, const WakeDataBase& vorticesDb, std::vector<double>& I1, std::vector<Point2D>& I2, int* start, int* count, int* idx);
+		void GPUCalcDiffVeloI1I2ToSetOfPointsFromWakeNBRfloatJustRead(const WakeDataBase& pointsDb, const std::vector<double>& domainRadius, const WakeDataBase& vorticesDb, std::vector<double>& I1, std::vector<Point2D>& I2, float* i1, float2* i2);
+
+		void GPUCalcDiffVeloI1I2ToSetOfPointsFromSheets(const WakeDataBase& pointsDb, const std::vector<double>& domainRadius, const Boundary& bnd, std::vector<double>& I1, std::vector<Point2D>& I2);
 		void GPUDiffVeloFAST(const std::vector<double>& domainRadius, std::vector<double>& I1, std::vector<Point2D>& I2);
 #endif
 

@@ -47,6 +47,7 @@
 
 #ifdef USE_CUDA
 #include <cublas_v2.h>
+#include "Gpu2D.h"
 #endif
 
 #include <string>
@@ -163,7 +164,12 @@ namespace VM2D
 		std::vector<std::vector<double>> allBuf2;
 		std::vector<size_t> np;
 
+#ifdef USE_CUDA
+		std::vector<double, VM2D::MyAlloc<double>> bufnewSol, bufcurrentSol;
+#else
 		std::vector<double> bufnewSol, bufcurrentSol;
+#endif		
+
 		std::vector<double> g, Y;
 
 		size_t totalVsize;
@@ -207,7 +213,6 @@ namespace VM2D
 		void SolM(std::vector<double>& AX, const std::vector<double>& rhs, int p);
 		void SolCircleRun(std::vector<double>& AX, const std::vector<double>& rhs, int p);
 
-#ifdef USE_CUDA
 		void GMRES(
 			std::vector<std::vector<double>>& X,
 			std::vector<double>& R,
@@ -215,7 +220,6 @@ namespace VM2D
 			const std::vector<double>& rhsReg,
 			int& niter);
 			//bool linScheme);
-#endif
 
 	};//class GmresSolver
 

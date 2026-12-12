@@ -104,6 +104,23 @@ namespace VM2D
         std::vector<double> gamma;
         std::vector<double> sigma;
 
+
+        //Интенсивности свободного вихревого слоя
+        std::vector<double> freeVortex;
+        std::vector<double> freeVortexLin;
+
+        //Интенсивности присоединенного вихревого слоя
+        std::vector<double> attachedVortex;
+        std::vector<double> attachedVortexLin;
+
+        //Интенсивности присоединенного слоя источников
+        std::vector<double> attachedSource;
+        std::vector<double> attachedSourceLin;
+
+        //Длины панелей
+        std::vector<double> panelLength;
+
+
         tree_T treeType;
         object_T objectType;         
         scheme_T schemeType;
@@ -112,6 +129,7 @@ namespace VM2D
 
         Point2D maxr, minr;       //габаритный прямоугольник
         std::vector<Point2D> moms;//мультипольные моменты всех ячеек; хранятся в виде <mom_0x, mom_0y=0, mom_1x, mom_1y, ..., mom_px, mom_py>, <для второй ячейки> ...
+        std::vector<Point2D> panelMoms; //Собственные моменты панелей
         std::vector<Point2D> ED;  //к-ты локальных разложений
 
         //For Morton tree
@@ -146,22 +164,16 @@ namespace VM2D
         CpuTreeInfo(tree_T treeType_, object_T objectType_, scheme_T schemeType_);
         ~CpuTreeInfo();
 
-
+        void CalcPanelMoments(int idx, int order, Point2D* mom) const;
         float Update(const std::vector<Vortex2D>& vtx, int cntrLev = 0);
 
-        float UpdatePanelGeometry(const std::vector<std::pair<Point2D, Point2D>>& panels, int cntrLev);
+        float UpdatePanelGeometry(const std::vector<std::pair<Point2D, Point2D>>& panels, int cntrLev = 0);
+        void UpdatePanelFreeVortexIntensity(const std::vector<double>& freeSheet, const std::vector<double>& freeSheetLin = {});//обнуление attachedVortex, обновление freeVortex
+        void UpdatePanelAttachedVortexIntensity(const std::vector<double>& attachedSheet, const std::vector<double>& attachedSheetLin = {});//обнуление freeVortex, обновление attachedVortex
+        void UpdatePanelFreeAndAttachedVortexIntensity(const std::vector<double>& freeSheet, const std::vector<double>& attachedSheet,
+                                                       const std::vector<double>& freeSheetLin = {}, const std::vector<double>& attachedSheetLin = {}); //обновление freeVortex и attachedVortex
+        void UpdatePanelAttachedSourceIntensity(const std::vector<double>& sourceSheet, const std::vector<double>& sourceSheetLin = {}); //обновление attachedVortex
 
-//        void UpdatePanelFreeVortexIntensity(const double* dev_ptr_freeVortexSheet, const double* dev_ptr_freeVortexSheetLin);//функция нулит attached vortex sheet
-//        void UpdatePanelAttachedVortexIntensity(const double* dev_ptr_attachedVortexSheet, const double* dev_ptr_attachedVortexSheetLin);//функция нулит free vortex sheet
-//        void UpdatePanelAttachedSourceIntensity(const double* dev_ptr_attachedSourceSheet, const double* dev_ptr_attachedSourceSheetLin);
-//        void UpdatePanelFreeAndAttachedVortexIntensity(const double* dev_ptr_freeVortexSheet, const double* dev_ptr_freeVortexSheetLin, const double* dev_ptr_attachedVortexSheet, const double* dev_ptr_attachedVortexSheetLin);
-
-//        void MemoryAllocateForGMRES();
-//        void MemoryFreeForGMRES();
-
-//        void MemoryAllocate(int nCudaObject);
-        
-//        bool IsInitialized() const;
         void RadixSortMortonCodes();
         void RadixSortInternalCells();
 
@@ -177,8 +189,8 @@ namespace VM2D
         float DownwardTraversalClosestPanelToPoints(CpuTreeInfo& cntrTree, std::vector<std::pair<int, double>>& indexPnlDist, bool findOnlyInside, double* pseudonormals) const;
         float DownwardTraversalClosestPointToPoints(CpuTreeInfo& cntrTree, std::vector<int>& near) const;
 
-        float DownwardTraversalVorticesToPanels(CpuTreeInfo& cntrTree, std::vector<double>& rhs, std::vector<double>& rhsLin, double theta, int order);
-
+        float DownwardTraversalVorticesToPanels(CpuTreeInfo& cntrTree, std::vector<double>& rhs, std::vector<double>& rhsLin, double theta, int order) const;
+        float DownwardTraversalPanelsToPoints(CpuTreeInfo& cntrTree, std::vector<Point2D>& vel, double theta, int order) const;
 
         void SaveTreeTopology(const std::string& fileName);
 

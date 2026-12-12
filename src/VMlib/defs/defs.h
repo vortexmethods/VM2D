@@ -125,7 +125,7 @@ namespace defaults
 
 	/// Коэффициент при вычислении eps_ast по умолчанию
 #ifdef SIGMA_MODEL
-	const double defaultCoefEpsAst = 2.50;
+	const double defaultCoefEpsAst = 3.50;
 #else
 	const double defaultCoefEpsAst = 1.25;
 #endif

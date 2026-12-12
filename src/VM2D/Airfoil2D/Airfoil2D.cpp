@@ -583,7 +583,7 @@ void Airfoil::GetDiffVelocityI0I3ToSetOfPointsAndViscousStresses(const WakeDataB
 					expon = exp(-lxi * lxi) * len[j];
 					mn = nrm[j] * expon;
 
-					selfI0[i] += (xi & nrm[j]) * (-expm1(-lxi * lxi)) * len[j] / (2.0 * lxi * lxi);
+					selfI0[i] += (xi & nrm[j]) * (-exp(-lxi * lxi)) * len[j] / (2.0 * lxi * lxi);
 					selfI3[i] += mn;
 #else
 					expon = exp(-lxi) * len[j];
@@ -627,7 +627,7 @@ void Airfoil::GetDiffVelocityI0I3ToSetOfPointsAndViscousStresses(const WakeDataB
 
 						mn = nrm[j] * expon;
 						{
-							selfI0[i] += (xi_m & nrm[j]) * (-expm1(-lxi_m * lxi_m)) * lenj_m / (2.0 * lxi_m * lxi_m);
+							selfI0[i] += (xi_m & nrm[j]) * (-exp(-lxi_m * lxi_m)) * lenj_m / (2.0 * lxi_m * lxi_m);
 							selfI3[i] += mn;
 						}
 #else

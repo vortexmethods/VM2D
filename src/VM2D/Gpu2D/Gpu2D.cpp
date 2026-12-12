@@ -56,6 +56,9 @@ using namespace VM2D;
 
 Gpu::Gpu(const World2D& W_)
 	: W(W_)
+#if defined(__CUDACC__) || defined(USE_CUDA)
+	, gpuNeibSearcher({ 0,0,0,0 })
+#endif
 {
 #if defined(__CUDACC__) || defined(USE_CUDA)
 
@@ -133,7 +136,9 @@ Gpu::~Gpu()
 	ReleaseDevMem(W.getWake().devI0Ptr, 4);
 	ReleaseDevMem(W.getWake().devI0fPtr, 4);
 	ReleaseDevMem(W.getWake().devI1Ptr, 5);
+	ReleaseDevMem(W.getWake().devI1fPtr, 5);
 	ReleaseDevMem(W.getWake().devI2Ptr, 6);
+	ReleaseDevMem(W.getWake().devI2fPtr, 6);
 	ReleaseDevMem(W.getWake().devI3Ptr, 7);
 	ReleaseDevMem(W.getWake().devI3fPtr, 7);
 
@@ -153,7 +158,9 @@ Gpu::~Gpu()
 		ReleaseDevMem(W.getBoundary(s).virtualWake.devI0Ptr, 14);
 		ReleaseDevMem(W.getBoundary(s).virtualWake.devI0fPtr, 14);
 		ReleaseDevMem(W.getBoundary(s).virtualWake.devI1Ptr, 15);
+		ReleaseDevMem(W.getBoundary(s).virtualWake.devI1fPtr, 15);
 		ReleaseDevMem(W.getBoundary(s).virtualWake.devI2Ptr, 16);
+		ReleaseDevMem(W.getBoundary(s).virtualWake.devI2fPtr, 16);
 		ReleaseDevMem(W.getBoundary(s).virtualWake.devI3Ptr, 17);
 		ReleaseDevMem(W.getBoundary(s).virtualWake.devI3fPtr, 17);
 
@@ -185,7 +192,9 @@ Gpu::~Gpu()
 		ReleaseDevMem(dev_ptr_ptr_i0, 30);
 		ReleaseDevMem(dev_ptr_ptr_i0f, 30);
 		ReleaseDevMem(dev_ptr_ptr_i1, 31);
+		ReleaseDevMem(dev_ptr_ptr_i1f, 31);
 		ReleaseDevMem(dev_ptr_ptr_i2, 32);
+		ReleaseDevMem(dev_ptr_ptr_i2f, 32);
 		ReleaseDevMem(dev_ptr_ptr_i3, 33);
 		ReleaseDevMem(dev_ptr_ptr_i3f, 33);
 				
@@ -236,7 +245,9 @@ void Gpu::RefreshWake(int code)
 				ReleaseDevMem(W.getWake().devI0Ptr, 47);
 				ReleaseDevMem(W.getWake().devI0fPtr, 47);
 				ReleaseDevMem(W.getWake().devI1Ptr, 48);
+				ReleaseDevMem(W.getWake().devI1fPtr, 48);
 				ReleaseDevMem(W.getWake().devI2Ptr, 49);
+				ReleaseDevMem(W.getWake().devI2fPtr, 49);
 				ReleaseDevMem(W.getWake().devI3Ptr, 50);
 				ReleaseDevMem(W.getWake().devI3fPtr, 50);
 
@@ -258,7 +269,9 @@ void Gpu::RefreshWake(int code)
 			W.getWake().devI0Ptr = ReserveDevMem<double, 1>(sz, n_CUDA_wake);
 			W.getWake().devI0fPtr = ReserveDevMem<float, 1>(sz, n_CUDA_wake);
 			W.getWake().devI1Ptr = ReserveDevMem<double, 1>(sz, n_CUDA_wake);
+			W.getWake().devI1fPtr = ReserveDevMem<float, 1>(sz, n_CUDA_wake);
 			W.getWake().devI2Ptr = ReserveDevMem<double, 2>(sz, n_CUDA_wake);
+			W.getWake().devI2fPtr = ReserveDevMem<float, 2>(sz, n_CUDA_wake);
 			W.getWake().devI3Ptr = ReserveDevMem<double, 2>(sz, n_CUDA_wake);
 			W.getWake().devI3fPtr = ReserveDevMem<float, 2>(sz, n_CUDA_wake);
 
@@ -421,7 +434,9 @@ void Gpu::RefreshAfls(int code)
 				ReleaseDevMem(dev_ptr_ptr_i0, 74);
 				ReleaseDevMem(dev_ptr_ptr_i0f, 74);
 				ReleaseDevMem(dev_ptr_ptr_i1, 75);
+				ReleaseDevMem(dev_ptr_ptr_i1f, 75);
 				ReleaseDevMem(dev_ptr_ptr_i2, 76);
+				ReleaseDevMem(dev_ptr_ptr_i2f, 76);
 				ReleaseDevMem(dev_ptr_ptr_i3, 77);
 				ReleaseDevMem(dev_ptr_ptr_i3f, 77);
 			}
@@ -558,7 +573,9 @@ void Gpu::RefreshAfls(int code)
 			dev_ptr_ptr_i0 = ReserveDevMemAndCopyFixedArray(W.getNumberOfBoundary(), zeroPtrVec.data());
 			dev_ptr_ptr_i0f = ReserveDevMemAndCopyFixedArray(W.getNumberOfBoundary(), zeroPtrVecf.data());
 			dev_ptr_ptr_i1 = ReserveDevMemAndCopyFixedArray(W.getNumberOfBoundary(), zeroPtrVec.data());
+			dev_ptr_ptr_i1f = ReserveDevMemAndCopyFixedArray(W.getNumberOfBoundary(), zeroPtrVecf.data());
 			dev_ptr_ptr_i2 = ReserveDevMemAndCopyFixedArray(W.getNumberOfBoundary(), zeroPtrVec.data());
+			dev_ptr_ptr_i2f = ReserveDevMemAndCopyFixedArray(W.getNumberOfBoundary(), zeroPtrVecf.data());
 			dev_ptr_ptr_i3 = ReserveDevMemAndCopyFixedArray(W.getNumberOfBoundary(), zeroPtrVec.data());
 			dev_ptr_ptr_i3f = ReserveDevMemAndCopyFixedArray(W.getNumberOfBoundary(), zeroPtrVecf.data());
 
@@ -667,7 +684,9 @@ void Gpu::RefreshVirtualWakes(int code)
 				ReleaseDevMem(W.getBoundary(s).virtualWake.devI0Ptr, 73);
 				ReleaseDevMem(W.getBoundary(s).virtualWake.devI0fPtr, 73);
 				ReleaseDevMem(W.getBoundary(s).virtualWake.devI1Ptr, 74);
+				ReleaseDevMem(W.getBoundary(s).virtualWake.devI1fPtr, 74);
 				ReleaseDevMem(W.getBoundary(s).virtualWake.devI2Ptr, 75);
+				ReleaseDevMem(W.getBoundary(s).virtualWake.devI2fPtr, 75);
 				ReleaseDevMem(W.getBoundary(s).virtualWake.devI3Ptr, 76);
 				ReleaseDevMem(W.getBoundary(s).virtualWake.devI3fPtr, 76);
 			}
@@ -683,7 +702,9 @@ void Gpu::RefreshVirtualWakes(int code)
 			W.getBoundary(0).virtualWake.devI0Ptr = ReserveDevMem<double, 1>(szVtx, n_CUDA_totalVirtWake, 83);
 			W.getBoundary(0).virtualWake.devI0fPtr = ReserveDevMem<float, 1>(szVtx, n_CUDA_totalVirtWake, 84);			
 			W.getBoundary(0).virtualWake.devI1Ptr = ReserveDevMem<double, 1>(szVtx, n_CUDA_totalVirtWake, 85);
+			W.getBoundary(0).virtualWake.devI1fPtr = ReserveDevMem<float, 1>(szVtx, n_CUDA_totalVirtWake, 85);
 			W.getBoundary(0).virtualWake.devI2Ptr = ReserveDevMem<double, 2>(szVtx, n_CUDA_totalVirtWake, 86);
+			W.getBoundary(0).virtualWake.devI2fPtr = ReserveDevMem<float, 2>(szVtx, n_CUDA_totalVirtWake, 86);
 			W.getBoundary(0).virtualWake.devI3Ptr = ReserveDevMem<double, 2>(szVtx, n_CUDA_totalVirtWake, 87);
 			W.getBoundary(0).virtualWake.devI3fPtr = ReserveDevMem<float, 2>(szVtx, n_CUDA_totalVirtWake, 88);
 		}
@@ -698,7 +719,9 @@ void Gpu::RefreshVirtualWakes(int code)
 		W.getBoundary(s).virtualWake.devI0Ptr = W.getBoundary(s - 1).virtualWake.devI0Ptr + 1 * nprev;
 		W.getBoundary(s).virtualWake.devI0fPtr = W.getBoundary(s - 1).virtualWake.devI0fPtr + 1 * nprev;
 		W.getBoundary(s).virtualWake.devI1Ptr = W.getBoundary(s - 1).virtualWake.devI1Ptr + 1 * nprev;
+		W.getBoundary(s).virtualWake.devI1fPtr = W.getBoundary(s - 1).virtualWake.devI1fPtr + 1 * nprev;
 		W.getBoundary(s).virtualWake.devI2Ptr = W.getBoundary(s - 1).virtualWake.devI2Ptr + 2 * nprev;
+		W.getBoundary(s).virtualWake.devI2fPtr = W.getBoundary(s - 1).virtualWake.devI2fPtr + 2 * nprev;
 		W.getBoundary(s).virtualWake.devI3Ptr = W.getBoundary(s - 1).virtualWake.devI3Ptr + 2 * nprev;
 		W.getBoundary(s).virtualWake.devI3fPtr = W.getBoundary(s - 1).virtualWake.devI3fPtr + 2 * nprev;
 	}
@@ -720,7 +743,9 @@ void Gpu::RefreshVirtualWakes(int code)
 		std::vector<double*> host_ptr_i0;
 		std::vector<float*> host_ptr_i0f;
 		std::vector<double*> host_ptr_i1;
+		std::vector<float*> host_ptr_i1f;
 		std::vector<double*> host_ptr_i2;
+		std::vector<float*> host_ptr_i2f;
 		std::vector<double*> host_ptr_i3;
 		std::vector<float*> host_ptr_i3f;
 
@@ -732,7 +757,9 @@ void Gpu::RefreshVirtualWakes(int code)
 			host_ptr_i0.push_back(W.getBoundary(q).virtualWake.devI0Ptr);
 			host_ptr_i0f.push_back(W.getBoundary(q).virtualWake.devI0fPtr);
 			host_ptr_i1.push_back(W.getBoundary(q).virtualWake.devI1Ptr);
+			host_ptr_i1f.push_back(W.getBoundary(q).virtualWake.devI1fPtr);
 			host_ptr_i2.push_back(W.getBoundary(q).virtualWake.devI2Ptr);
+			host_ptr_i2f.push_back(W.getBoundary(q).virtualWake.devI2fPtr);
 			host_ptr_i3.push_back(W.getBoundary(q).virtualWake.devI3Ptr);
 			host_ptr_i3f.push_back(W.getBoundary(q).virtualWake.devI3fPtr);
 		}
@@ -744,7 +771,9 @@ void Gpu::RefreshVirtualWakes(int code)
 		cuCopyFixedArray(dev_ptr_ptr_i0, host_ptr_i0.data(), nBytes, 112);
 		cuCopyFixedArray(dev_ptr_ptr_i0f, host_ptr_i0f.data(), nBytes, 112);
 		cuCopyFixedArray(dev_ptr_ptr_i1, host_ptr_i1.data(), nBytes, 113);
+		cuCopyFixedArray(dev_ptr_ptr_i1f, host_ptr_i1f.data(), nBytes, 113);
 		cuCopyFixedArray(dev_ptr_ptr_i2, host_ptr_i2.data(), nBytes, 114);
+		cuCopyFixedArray(dev_ptr_ptr_i2f, host_ptr_i2f.data(), nBytes, 114);
 		cuCopyFixedArray(dev_ptr_ptr_i3, host_ptr_i3.data(), nBytes, 115);
 		cuCopyFixedArray(dev_ptr_ptr_i3f, host_ptr_i3f.data(), nBytes, 115);
 	}//if (n_CUDA_virtWake[s] < W.getBoundary(s).virtualWake.vtx.size())

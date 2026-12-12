@@ -160,6 +160,54 @@ namespace VM2D
 
     CpuTreeInfo::~CpuTreeInfo() {};
 
+
+    void CpuTreeInfo::CalcPanelMoments(int idx, int order, Point2D* mom) const
+    {
+        const bool vrt = (treeType == tree_T::vortex);
+
+        const double gam = vrt ? freeVortex[idx] + attachedVortex[idx] : attachedSource[idx];
+
+        const Point4D& pnl = gabForLeaves[idx];
+
+        const Point2D halfPan{ 0.5 * (pnl[2] - pnl[0]), 0.5 * (pnl[3] - pnl[1]) };
+
+        const Point2D rd2Pow = multz(halfPan, halfPan);
+
+        //Нулевой момент
+        mom[0] = Point2D{ gam, 0.0 };
+
+        //Четные моменты
+        Point2D rcur = rd2Pow;
+
+        for (int q = 2; q < order; q += 2)
+        {
+            mom[q] = (gam / (q + 1.0)) * rcur;
+
+            if (q + 2 < order)
+                rcur = multz(rcur, rd2Pow);
+        }
+
+        //Нечетные моменты
+        if (schemeType == scheme_T::linScheme)
+        {
+            const double gamLin = vrt ? freeVortexLin[idx] + attachedVortexLin[idx] : attachedSourceLin[idx];
+            const double halfGamLin = 0.5 * gamLin;
+            rcur = halfPan;
+
+            for (int q = 1; q < order; q += 2)
+            {
+                mom[q] = (halfGamLin / (q + 2.0)) * rcur;
+
+                if (q + 2 < order)
+                    rcur = multz(rcur, rd2Pow);
+            }
+        }
+        else
+        {
+            for (int q = 1; q < order; q += 2)
+                mom[q] = Point2D{ 0.0, 0.0 };
+        }
+    }
     
     float CpuTreeInfo::Update(const std::vector<Vortex2D>& vtx, int cntrLev)
     {
@@ -168,6 +216,9 @@ namespace VM2D
 
         timer.start();
         int nObject = (int)vtx.size();
+
+        if (nObject == 0)
+            return 0.0f;
 
         if (cntrLev == 0)
             controlLevel = std::max(4, (int)(log2(nObject) - 3));
@@ -180,7 +231,8 @@ namespace VM2D
         bool inflTree = (treeType == tree_T::vortex || treeType == tree_T::source);
 
         object.resize(nObject);
-        //if (objectType == object_T::point4 && inflTree) 
+        //if (objectType == object_T::point4 && inflTree)
+        ///\todo Почему закомментирован if ??? 
         {
             gamma.resize(nObject);
             sigma.resize(nObject);
@@ -251,12 +303,28 @@ namespace VM2D
         indexControlCells.reserve(nObject);
 
         object.resize(nObject);
-        
-        if (treeType != tree_T::aux && treeType != tree_T::contr)
+        const bool scheme = (schemeType == scheme_T::linScheme);
+
+        if (treeType == tree_T::vortex)
         {
-            gamma.resize(nObject);
-            sigma.resize(nObject);
+            freeVortex.resize(nObject);
+            attachedVortex.resize(nObject);
+
+            if (scheme)
+            {
+                freeVortexLin.resize(nObject);
+                attachedVortexLin.resize(nObject);
+            }
         }
+        else if (treeType == tree_T::source)
+        {
+            attachedSource.resize(nObject);
+            if(scheme)
+                attachedSourceLin.resize(nObject);
+        }
+
+        panelLength.resize(nObject);
+
 
         gabForLeaves.resize(nObject);
         mortonCodesKeyUnsort.resize(nObject);
@@ -281,6 +349,8 @@ namespace VM2D
         {
             moms.resize((nObject - 1) * orderAlignment);        
         }
+        if (objectType == object_T::panel && (treeType == tree_T::vortex || treeType == tree_T::source))
+            panelMoms.resize(object.size() * orderAlignment);
 
         for (int v = 0; v < nObject; ++v)
         {
@@ -296,6 +366,8 @@ namespace VM2D
 
 
             gabForLeaves[v] = Point4D({ panels[v].first[0], panels[v].first[1], panels[v].second[0], panels[v].second[1] });
+            panelLength[v] = (panels[v].first - panels[v].second).length();
+
         }
 
         timer.stop();
@@ -303,7 +375,69 @@ namespace VM2D
     }
 
 
+    void CpuTreeInfo::UpdatePanelFreeVortexIntensity(const std::vector<double>& freeSheet, const std::vector<double>& freeSheetLin)
+    {
+        for (int i = 0; i < (int)object.size(); ++i)
+        {
+            const double len = panelLength[i];
 
+            freeVortex[i] = len * freeSheet[i];
+            attachedVortex[i] = 0.0;
+
+            if (schemeType == scheme_T::linScheme)
+            {
+                freeVortexLin[i] = len * freeSheetLin[i];
+                attachedVortexLin[i] = 0.0;
+            }
+        }
+    }//UpdatePanelFreeVortexIntensity(...)
+
+    void CpuTreeInfo::UpdatePanelAttachedVortexIntensity(const std::vector<double>& attachedSheet, const std::vector<double>& attachedSheetLin)
+    {
+        for (int i = 0; i < (int)object.size(); ++i)
+        {
+            const double len = panelLength[i];
+            freeVortex[i] = 0.0;
+
+            attachedVortex[i] = len * attachedSheet[i];
+
+            if (schemeType == scheme_T::linScheme)
+            {
+                freeVortexLin[i] = 0.0;
+                attachedVortexLin[i] = len * attachedSheetLin[i];
+            }
+        }
+    }//UpdatePanelAttachedVortexIntensity(...)
+
+    void CpuTreeInfo::UpdatePanelFreeAndAttachedVortexIntensity(const std::vector<double>& freeSheet, const std::vector<double>& attachedSheet,
+        const std::vector<double>& freeSheetLin, const std::vector<double>& attachedSheetLin)
+    {
+        for (int i = 0; i < (int)object.size(); ++i)
+        {
+            const double len = panelLength[i];
+
+            freeVortex[i] = len * freeSheet[i];
+            attachedVortex[i] = len * attachedSheet[i];
+
+            if (schemeType == scheme_T::linScheme)
+            {
+                freeVortexLin[i] = len * freeSheetLin[i];
+                attachedVortexLin[i] = len * attachedSheetLin[i];
+            }
+        }
+    }//UpdatePanelFreeAndAttachedVortexIntensity(...)
+
+    void CpuTreeInfo::UpdatePanelAttachedSourceIntensity(const std::vector<double>& sourceSheet, const std::vector<double>& sourceSheetLin)
+    {
+        for (int i = 0; i < (int)object.size(); ++i)
+        {
+            const double len = panelLength[i];
+            attachedSource[i] = len * sourceSheet[i];
+
+            if (schemeType == scheme_T::linScheme)
+                attachedSourceLin[i] = len * sourceSheetLin[i];            
+        }
+    }//UpdatePanelAttachedSourceIntensity(...)
 
     //Сортировка листьев
     void CpuTreeInfo::RadixSortMortonCodes()
@@ -479,155 +613,156 @@ namespace VM2D
         timer.start();
 
         int nObject = (int)object.size();
-        if (nObject > 0)
-        {
-            //treeBoundingBox;
-            //to_parallel
-            auto minmaxX = std::minmax_element(object.begin(), object.end(), Point2D::cmp<'x'>);
-            auto minmaxY = std::minmax_element(object.begin(), object.end(), Point2D::cmp<'y'>);
-            minr = Point2D({ (*minmaxX.first)[0], (*minmaxY.first)[1] });
-            maxr = Point2D({ (*minmaxX.second)[0], (*minmaxY.second)[1] });
+        if (nObject == 0)
+            return 0.0f;
 
-            //treeMortonCodes;
-            double lmax, quadSideFactor;
-            lmax = std::max(maxr[0] - minr[0], maxr[1] - minr[1]);
-            Point2D rcen = 0.5 * (maxr + minr); //координаты центра
-            quadSideFactor = rbound / lmax; //1;
+        //treeBoundingBox;
+        //to_parallel
+        auto minmaxX = std::minmax_element(object.begin(), object.end(), Point2D::cmp<'x'>);
+        auto minmaxY = std::minmax_element(object.begin(), object.end(), Point2D::cmp<'y'>);
+        minr = Point2D({ (*minmaxX.first)[0], (*minmaxY.first)[1] });
+        maxr = Point2D({ (*minmaxX.second)[0], (*minmaxY.second)[1] });
+
+        //treeMortonCodes;
+        double lmax, quadSideFactor;
+        lmax = std::max(maxr[0] - minr[0], maxr[1] - minr[1]);
+        Point2D rcen = 0.5 * (maxr + minr); //координаты центра
+        quadSideFactor = rbound / lmax; //1;
 
 #pragma omp parallel for
-            for (int bdy = 0; bdy < nObject; ++bdy)
-            {
-                Point2D rScaled = twoPowCodeLength * ((object[bdy] - rcen) * quadSideFactor + 0.5 * Point2D{ rbound, rbound });
+        for (int bdy = 0; bdy < nObject; ++bdy)
+        {
+            Point2D rScaled = twoPowCodeLength * ((object[bdy] - rcen) * quadSideFactor + 0.5 * Point2D{ rbound, rbound });
 
-                unsigned int xx = ExpandBits((unsigned int)rScaled[0]);
-                unsigned int yy = ExpandBits((unsigned int)rScaled[1]);
-                mortonCodesKeyUnsort[bdy] = yy | (xx << 1);
-                mortonCodesIdxUnsort[bdy] = bdy;
-                //printf("{%d, %d},\n", bdy, mortonCodesKeyUnsort[bdy]);
+            unsigned int xx = ExpandBits((unsigned int)rScaled[0]);
+            unsigned int yy = ExpandBits((unsigned int)rScaled[1]);
+            mortonCodesKeyUnsort[bdy] = yy | (xx << 1);
+            mortonCodesIdxUnsort[bdy] = bdy;
+            //printf("{%d, %d},\n", bdy, mortonCodesKeyUnsort[bdy]);
+        }
+
+
+
+        RadixSortMortonCodes();
+        //for (int i = 0; i < nObject; ++i)
+            //printf("{%d, %d},\n",  mortonCodesKey[i], mortonCodesIdx[i]);
+
+        //treeMortonInternalNodes
+        //if (treeType != tree_T::contr) для CPU нужны внутренние ячейки для обоих деревьев
+        {
+#pragma omp parallel for
+            for (int i = 0; i < nObject - 1; ++i)
+            {
+                int codei = mortonCodesKey[i];
+
+                int Deltap1 = Delta(i, i + 1);
+                int Deltam1 = Delta(i, i - 1);
+
+                int d = (Deltap1 - Deltam1 > 0) ? 1 : -1;
+
+                int delta_min = (d > 0) ? Deltam1 : Deltap1;
+
+                int Lmax = 2;
+                int pos = i + Lmax * d;
+
+                while (Delta(i, pos) > delta_min)
+                {
+                    Lmax *= 2;
+                    pos = i + Lmax * d;
+                }
+
+                int L = 0;
+                for (int t = (Lmax >> 1); t >= 1; t >>= 1)
+                {
+                    pos = i + (L + t) * d;
+
+                    if (Delta(i, pos) > delta_min)
+                        L += t;
+                }
+
+                int j = i + L * d;
+                pos = j;
+
+                int delta_node = Delta(i, j);
+
+                levelUnsort[i] = delta_node;
+                indexUnsort[i] = i;
+                //if (i == 2)
+                //    printf("!!! %d, %d\n", mortonCodesKey[i], mortonCodesKey[j]);
+
+                int s = 0;
+                for (int p = 1, t = ceilhalf(L); L > (1 << (p - 1)); ++p, t = ceilpow2(L, p))
+                {
+                    pos = i + (s + t) * d;
+
+                    int dl = Delta(i, pos);
+
+                    if (dl > delta_node)
+                        s += t;
+                }//for p
+
+                int gammaPos = i + s * d + d * (d < 0);   //                    = std::min(d, 0);
+
+                int Mmin = std::min(i, j);
+                int Mmax = std::max(i, j);
+
+                int left = gammaPos;
+                int right = gammaPos + 1;
+
+                //               -                         
+                int childLeft = (Mmin == gammaPos) * nObject + left;
+                range[childLeft] = { Mmin, gammaPos };
+                parent[childLeft] = i;
+
+                //                -                         
+                int childRight = (Mmax == gammaPos + 1) * nObject + right;
+                range[childRight] = { gammaPos + 1, Mmax };
+                parent[childRight] = i;
+
+                child[i] = { childLeft, childRight };
+                //printf("i:%d, %d, {%d, %d}\n", indexUnsort[i], levelUnsort[i], childLeft, childRight);
             }
 
-
-
-            RadixSortMortonCodes();
-            //for (int i = 0; i < nObject; ++i)
-                //printf("{%d, %d},\n",  mortonCodesKey[i], mortonCodesIdx[i]);
-
-            //treeMortonInternalNodes
-            //if (treeType != tree_T::contr) для CPU нужны внутренние ячейки для обоих деревьев
+            //if (treeType == tree_T::contr)
+            if (controlCellSize > 0)
             {
-#pragma omp parallel for
+                //KFU
+                //контрольные ячейки --- наибольшие ячейки, содержащие не более controlCellSize объектов
+                //(их размер подстраивается под локальную плотность, а не определяется габаритом всего облака)
+                auto count = [this, nObject](int node) -> int
+                {
+                    return (node == 0) ? nObject : (range[node].second - range[node].first + 1);
+                };
+
                 for (int i = 0; i < nObject - 1; ++i)
                 {
-                    int codei = mortonCodesKey[i];
-
-                    int Deltap1 = Delta(i, i + 1);
-                    int Deltam1 = Delta(i, i - 1);
-
-                    int d = (Deltap1 - Deltam1 > 0) ? 1 : -1;
-
-                    int delta_min = (d > 0) ? Deltam1 : Deltap1;
-
-                    int Lmax = 2;
-                    int pos = i + Lmax * d;
-
-                    while (Delta(i, pos) > delta_min)
-                    {
-                        Lmax *= 2;
-                        pos = i + Lmax * d;
-                    }
-
-                    int L = 0;
-                    for (int t = (Lmax >> 1); t >= 1; t >>= 1)
-                    {
-                        pos = i + (L + t) * d;
-
-                        if (Delta(i, pos) > delta_min)
-                            L += t;
-                    }
-
-                    int j = i + L * d;
-                    pos = j;
-
-                    int delta_node = Delta(i, j);
-
-                    levelUnsort[i] = delta_node;
-                    indexUnsort[i] = i;
-                    //if (i == 2)
-                    //    printf("!!! %d, %d\n", mortonCodesKey[i], mortonCodesKey[j]);
-
-                    int s = 0;
-                    for (int p = 1, t = ceilhalf(L); L > (1 << (p - 1)); ++p, t = ceilpow2(L, p))
-                    {
-                        pos = i + (s + t) * d;
-
-                        int dl = Delta(i, pos);
-
-                        if (dl > delta_node)
-                            s += t;
-                    }//for p
-
-                    int gammaPos = i + s * d + d * (d < 0);   //                    = std::min(d, 0);
-
-                    int Mmin = std::min(i, j);
-                    int Mmax = std::max(i, j);
-
-                    int left = gammaPos;
-                    int right = gammaPos + 1;
-
-                    //               -                         
-                    int childLeft = (Mmin == gammaPos) * nObject + left;
-                    range[childLeft] = { Mmin, gammaPos };
-                    parent[childLeft] = i;
-
-                    //                -                         
-                    int childRight = (Mmax == gammaPos + 1) * nObject + right;
-                    range[childRight] = { gammaPos + 1, Mmax };
-                    parent[childRight] = i;
-
-                    child[i] = { childLeft, childRight };
-                    //printf("i:%d, %d, {%d, %d}\n", indexUnsort[i], levelUnsort[i], childLeft, childRight);
+                    if (count(i) <= controlCellSize && (i == 0 || count(parent[i]) > controlCellSize))
+                        indexControlCells.push_back(i);
                 }
-
-                //if (treeType == tree_T::contr)
-                if (controlCellSize > 0)
+                for (int i = 0; i < nObject; ++i)
                 {
-                    //KFU
-                    //контрольные ячейки --- наибольшие ячейки, содержащие не более controlCellSize объектов
-                    //(их размер подстраивается под локальную плотность, а не определяется габаритом всего облака)
-                    auto count = [this, nObject](int node) -> int
-                    {
-                        return (node == 0) ? nObject : (range[node].second - range[node].first + 1);
-                    };
-
-                    for (int i = 0; i < nObject - 1; ++i)
-                    {
-                        if (count(i) <= controlCellSize && (i == 0 || count(parent[i]) > controlCellSize))
-                            indexControlCells.push_back(i);
-                    }
-                    for (int i = 0; i < nObject; ++i)
-                    {
-                        if (nObject == 1 || count(parent[nObject + i]) > controlCellSize)
-                            indexControlCells.push_back(nObject + i);
-                    }
+                    if (nObject == 1 || count(parent[nObject + i]) > controlCellSize)
+                        indexControlCells.push_back(nObject + i);
                 }
-                else
+            }
+            else
+            {
+                for (int i = 0; i < nObject - 1; ++i)
                 {
-                    for (int i = 0; i < nObject - 1; ++i)
-                    {
-                        if (levelUnsort[i] >= controlLevel && levelUnsort[parent[i]] < controlLevel)
-                            indexControlCells.push_back(i);
-                    }
-                    for (int i = 0; i < nObject; ++i)
-                    {
-                        if (levelUnsort[parent[nObject + i]] < controlLevel)
-                            indexControlCells.push_back(nObject + i);
-                    }
+                    if (levelUnsort[i] >= controlLevel && levelUnsort[parent[i]] < controlLevel)
+                        indexControlCells.push_back(i);
                 }
-                RadixSortInternalCells();
-            }// if contr
-        }
+                for (int i = 0; i < nObject; ++i)
+                {
+                    if (levelUnsort[parent[nObject + i]] < controlLevel)
+                        indexControlCells.push_back(nObject + i);
+                }
+            }
+            RadixSortInternalCells();
+        }// if contr
+
         timer.stop();
-        
+
         return (float)timer.duration();
     }//Build()
 
@@ -1268,7 +1403,587 @@ namespace VM2D
 
 
 
-    float CpuTreeInfo::DownwardTraversalVorticesToPoints(CpuTreeInfo& cntrTree, std::vector<Point2D>& vel, std::vector<double>& epsast, double theta, int order, bool calcRadius, double coefEpsAst) const
+//    float CpuTreeInfo::DownwardTraversalVorticesToPoints(CpuTreeInfo& cntrTree, std::vector<Point2D>& vel, std::vector<double>& epsast, double theta, int order, bool calcRadius, double coefEpsAst) const
+//    {
+//        float t1 = (float)omp_get_wtime();
+//
+//        using double4 = Point4D;
+//        using double2 = Point2D;
+//        using int2 = std::pair<int, int>;
+//
+//        if (object.size() > 0)
+//        {
+//#pragma omp parallel
+//            {
+//                double itolsq = 1.0 / (theta * theta);
+//
+//                const int nbodies = (int)object.size(); //количество вихрей
+//                const int nnodes = 2 * nbodies - 1; //количество узлов дерева вихрей (листья-вихри + внутренние узлы)
+//                const int npoints = (int)cntrTree.object.size(); //количество точек наблюдения
+//
+//                int nd;      // индекс родительской ячейки дерева, которую обходим, и которая находится на верхушке стека; 
+//                int2 chBoth; //индексы обоих потомков узла nd
+//                int pd;      // 0 или 1 --- какого потомка ячейки nd обходим (левого или правого)   
+//
+//                // для вычисления квадратов расстояний до трех ближайших вихрей
+//                double d_1, d_2, d_3, dst23, dst12;
+//                int indexOfPoint; //истинный индекс точки наблюдения	
+//                int srtT;         //истинный индекс внутреннего узла дерева
+//
+//                double2 p;        //координаты точки наблюдения
+//                double2 v{ 0.0,0.0 };        //результат расчета скорости в точке наблюдения
+//
+//                bool isVortex;             //признак того, что обрабатываемая вершина - лист
+//                double2 ps;       //координаты влияющего вихря, если обрабатываемая вершина --- лист, или центра влияющей ячейки, если обрабатывается внутренняя ячейка дерева
+//                double gm;        //циркуляция вихря, если обрабатываемая вершина --- лист, или 0-й мультипольный момент (суммарная циркуляция вихрей) если обрабатывается внутренняя ячейка дерева
+//                double sgm2;
+//                double sgm2Contr;
+//                double sumSide2;  //габариты обрабатываемой ячейки
+//                double2 dr;       //радиус-вектор из центра влияющей ячейки в точку наблюдения    
+//                double r2;        //квадрат модуля предыдущего
+//
+//                const int maxDepth = 32;
+//
+//                int posStack[maxDepth];
+//                int nodeStack[maxDepth];
+//                int depth;
+//                const Point2D* mom = nullptr;
+//
+//#pragma omp for schedule(dynamic,1) 
+//                for (int indexK = 0; indexK < (int)cntrTree.indexControlCells.size(); ++indexK)
+//                {
+//                    const int k = cntrTree.indexControlCells[indexK];
+//                    std::vector<Point2D> vParticles;
+//                    std::vector<numvector<double, 3>> epsastParticles;
+//
+//                    v.toZero();
+//                    d_1 = d_2 = d_3 = 1e+5;
+//                    std::vector<Point2D> Ek(order, { 0.0, 0.0 });
+//
+//                    bool isCntrLeaf = (k >= npoints);
+//
+//                    if (isCntrLeaf)
+//                    {
+//                        const int leafIndex = cntrTree.mortonCodesIdx[k - npoints];
+//                        indexOfPoint = leafIndex;
+//                        p = cntrTree.object[leafIndex];
+//                        sgm2Contr = (cntrTree.objectType == object_T::point4) ? sqr(cntrTree.sigma[leafIndex]) : 0.0;
+//                    }
+//                    else
+//                    {
+//                        p = cntrTree.center[k];
+//                        const Point4D& gab = cntrTree.lowerupper[k];
+//                        sgm2Contr = sqr((gab[2] - gab[0] + gab[3] - gab[1]));
+//                        vParticles.resize(cntrTree.range[k].second - cntrTree.range[k].first + 1, { 0.0, 0.0 });
+//                        epsastParticles.resize(cntrTree.range[k].second - cntrTree.range[k].first + 1, { 1e+5, 1e+5, 1e+5 });
+//                    }
+//
+//                    depth = 0;
+//                    posStack[0] = 0;
+//                    nodeStack[0] = nnodes - 1;
+//
+//                    while (depth >= 0)
+//                    {
+//                        pd = posStack[depth];
+//                        nd = nodeStack[depth];
+//
+//                        chBoth = child[indexSort[(nnodes - 1) - nd]];
+//
+//                        while (pd < 2)
+//                        {
+//                            const int chd = (pd == 0) ? chBoth.first : chBoth.second;
+//
+//                            ++pd;
+//                            posStack[depth] = pd;
+//
+//                            isVortex = (chd >= nbodies);
+//
+//                            int n;
+//                            if (isVortex)
+//                            {
+//                                n = chd - nbodies;
+//                                const int vortexIndex = mortonCodesIdx[n]; // истинный индекс вихря
+//
+//                                ps = object[vortexIndex];
+//                                gm = gamma[vortexIndex];
+//                                sgm2 = sqr(sigma[vortexIndex]);
+//                                sumSide2 = sgm2;                  // Исправлено
+//                                //sumSide2 = 0.0;                 // Почему так ???
+//                            }
+//                            else
+//                            {
+//                                srtT = indexSortT[chd];
+//                                n = (nnodes - 1) - srtT;
+//
+//                                ps = center[chd];
+//
+//                                const Point4D& gab = lowerupper[chd];
+//                                sumSide2 = sqr((gab[2] - gab[0] + gab[3] - gab[1]));
+//                            }
+//
+//                            dr = p - ps;
+//                            r2 = dr[0] * dr[0] + dr[1] * dr[1];
+//                            if ((isVortex && isCntrLeaf) || ((sumSide2 + sgm2Contr) * itolsq < r2)) // если выполнен критерий дальности (может быть как влияние кластера, так и одного дальнего вихря)
+//                            {
+//                                // Если это ячейка, берём её mm
+//                                if (!isVortex)
+//                                {
+//                                    mom = moms.data() + srtT * orderAlignment;
+//                                    gm = mom[0][0]; // нулевой момент = суммарная циркуляция
+//                                    sgm2 = 0.0;
+//                                }
+//
+//                                if ((calcRadius) && (isCntrLeaf)) /// ??? Считается расст.до кластера, нужно проверять что это вихрь 
+//                                {
+//                                    if ((r2 < d_3) && (r2 > 0.0))
+//                                    {
+//                                        dst23 = std::fmin(r2, d_2);
+//                                        d_3 = std::fmax(r2, d_2);
+//
+//                                        dst12 = std::fmin(dst23, d_1);
+//                                        d_2 = std::fmax(dst23, d_1);
+//
+//                                        d_1 = dst12;
+//                                    }
+//                                }
+//                                const double f = gm / std::fmax(r2, sgm2);
+//
+//                                if (isCntrLeaf)
+//                                    v += f * dr;
+//
+//                                if (!isCntrLeaf)
+//                                    Ek[0] += f * dr;  // = theta[m] * m[m]
+//
+//                                // Вклад высших мм если влияет ячейка
+//                                if ((order > 1) && r2 > 0.0)
+//                                {
+//                                    Point2D cftr = (1.0 / r2) * dr;
+//                                    Point2D th = cftr;
+//
+//                                    if (isVortex)
+//                                    {
+//                                        if (!isCntrLeaf)
+//                                            for (int s = 1; s < order; ++s)
+//                                            {
+//                                                th = s * multz(th, cftr);
+//                                                Ek[s] += (s % 2 ? -1.0 : 1.0) * th * gm;
+//                                            }
+//                                    }
+//                                    else
+//                                    {
+//                                        for (int s = 1; s < order; ++s)
+//                                        {
+//                                            th = s * multz(th, cftr);
+//
+//                                            if (isCntrLeaf)
+//                                            {
+//                                                Point2D add = ifac[s + 1] * multzA(th, mom[s]);
+//                                                v += add;
+//                                            }
+//                                            else
+//                                            {
+//                                                for (int q = 0; q <= s; ++q)
+//                                                {
+//                                                    //if (s == q)
+//                                                    //    std::cout << "E[" << q << "] += " << (q % 2 ? -1.0 : 1.0) << " * " << ifac[s - q + 1] << " * " << th << " * " << mom[s - q] << "\n";
+//                                                    Ek[q] += ((q % 2 ? -1.0 : 1.0) * ifac[s - q + 1]) * multzA(th, mom[s - q]);
+//                                                }
+//
+//                                                ///??? 
+//                                                //if (s == order - 1)
+//                                                    //Ek[0] += ifac[s + 1] * multzA(multz(th, cftr), mom[s]);
+//                                            }
+//                                        }
+//                                    }
+//                                }
+//                            }
+//                            else if (!isVortex)
+//                            {
+//                                // Ячейка слишком близка -> спускаемся ниже по дереву
+//                                if (depth + 1 < maxDepth)
+//                                {
+//                                    if (pd == 1)//если это была обработка левого потомка, и по нему пришлось идти вниз по дереву
+//                                    {
+//                                        posStack[depth] = 1;
+//                                        nodeStack[depth] = nd;
+//                                        ++depth;
+//                                    }
+//
+//                                    nd = n;
+//                                    pd = 0;
+//
+//                                    chBoth = child[indexSort[(nnodes - 1) - nd]];
+//                                }
+//                            }
+//                            else if (!isCntrLeaf)
+//                            {
+//                                for (int pnt = cntrTree.range[k].first; pnt <= cntrTree.range[k].second; ++pnt)
+//                                {
+//                                    Point2D dz = cntrTree.object[cntrTree.mortonCodesIdx[pnt]] - ps;
+//                                    double dz2 = dz.length2();
+//
+//                                    vParticles[pnt - cntrTree.range[k].first] += (gm / std::fmax(dz2, sgm2)) * dz;
+//
+//                                    if (calcRadius)
+//                                    {
+//                                        double& m_3 = epsastParticles[pnt - cntrTree.range[k].first][2];
+//                                        double& m_2 = epsastParticles[pnt - cntrTree.range[k].first][1];
+//                                        double& m_1 = epsastParticles[pnt - cntrTree.range[k].first][0];
+//
+//                                        if ((dz2 < m_3) && (dz2 > 0.0))
+//                                        {
+//                                            dst23 = std::fmin(dz2, m_2);
+//                                            m_3 = std::fmax(dz2, m_2);
+//
+//                                            dst12 = std::fmin(dst23, m_1);
+//                                            m_2 = std::fmax(dst23, m_1);
+//
+//                                            m_1 = dst12;
+//                                        }
+//                                    }
+//                                }
+//                            } //  БС                                                
+//                        }//while pd
+//
+//                         // Оба потомка обработаны -> снимаем узел со стека
+//                        --depth;
+//                    }//while depth
+//
+//
+//                    if (isCntrLeaf)
+//                    {
+//                        vel[indexOfPoint] = IDPI * v.kcross();
+//                        if (calcRadius)
+//                            epsast[indexOfPoint] = coefEpsAst * sqrt((d_1 + d_2 + d_3) / 3.0);
+//                    }
+//                    else
+//                    {
+//                        for (int pnt = cntrTree.range[k].first; pnt <= cntrTree.range[k].second; ++pnt)
+//                        {
+//                            Point2D dz = cntrTree.object[cntrTree.mortonCodesIdx[pnt]] - p;
+//                            Point2D dzPow = dz;
+//                            v = Ek[0] + vParticles[pnt - cntrTree.range[k].first];
+//                            for (int q = 1; q < order; ++q)
+//                            {
+//                                v += ifac[q + 1] * multzA(Ek[q], dzPow);
+//                                dzPow = multz(dzPow, dz);
+//                            }
+//                            vel[cntrTree.mortonCodesIdx[pnt]] = IDPI * v.kcross();
+//
+//                            if (calcRadius)
+//                            {
+//                                const auto& es = epsastParticles[pnt - cntrTree.range[k].first];
+//                                epsast[cntrTree.mortonCodesIdx[pnt]] = coefEpsAst * sqrt((es[0] + es[1] + es[2]) / 3.0);
+//                            }
+//                        }
+//                    }
+//                }//for k
+//            }
+//        }//pragma omp parallel
+//
+//        float t2 = (float)omp_get_wtime();
+//        return (t2 - t1);
+//    }//DownwardTraversalVorticesToPoints(...)
+
+  float CpuTreeInfo::DownwardTraversalVorticesToPoints(CpuTreeInfo& cntrTree, std::vector<Point2D>& vel, std::vector<double>& epsast, double theta, int order, bool calcRadius, double coefEpsAst) const
+  {
+      double t1 = omp_get_wtime();
+      using double4 = Point4D;
+      using double2 = Point2D;
+      using int2 = std::pair<int, int>;
+      const int nbodies = (int)object.size(); //Количество влияющих вихрей
+      const int npoints = (int)cntrTree.object.size(); //Количество точек наблюдения
+      const double2 zero{ 0.0, 0.0 };
+
+      if (nbodies == 0 || npoints == 0)
+          return 0.0f;
+
+      const int nnodes = 2 * nbodies - 1; //Количество узлов дерева вихрей (листья-вихри + внутренние узлы)
+      const double theta2 = theta * theta;
+      const int maxDepth = 32;
+
+      const int nControlCells = (int)cntrTree.indexControlCells.size(); 
+
+      //Вспомогательный массив коэффициентов
+      std::array<std::array<double, orderAlignment>, orderAlignment> coef;
+
+      for (int q = 0; q < order; ++q)
+          for (int s = 0; s <= q; ++s)
+              coef[q][s] = ((s & 1) ? -1.0 : 1.0) * ifac[q - s + 1];
+
+#pragma omp parallel 
+      {
+          int posStack[maxDepth], nodeStack[maxDepth];
+
+          //Коэффициенты локального разложения
+          std::array<double2, orderAlignment> Ek;
+
+          //Локальные массивы характеристик точек в контр.кластере
+          std::vector<int> pointIdx;
+          std::vector<double2> vParticles;
+          std::vector<numvector<double, 3>> epsastParticles;
+
+#pragma omp for schedule(dynamic, 1)
+          for (int indexK = 0; indexK < nControlCells; ++indexK)
+          {
+              const int k = cntrTree.indexControlCells[indexK];
+              const bool isCntrLeaf = (k >= npoints);
+              int first, last; //Индексы первого и последнего вихря в контр.кластере
+              double2 p; //Центр контрольного кластера
+              double sumSide2Contr; //Квадрат габаритов AABB контр.кластера
+
+              //Характеристики контрольного кластера
+              if (isCntrLeaf)
+              {
+                  first = last = k - npoints;
+                  const int idx = cntrTree.mortonCodesIdx[first];
+                  p = cntrTree.object[idx];
+                  sumSide2Contr = (cntrTree.objectType == object_T::point4) ? sqr(cntrTree.sigma[idx]) : 0.0;
+              }
+              else
+              {
+                  p = cntrTree.center[k];
+                  const double4& gabContr = cntrTree.lowerupper[k];
+
+                  sumSide2Contr = sqr(gabContr[2] - gabContr[0] + gabContr[3] - gabContr[1]);
+
+                  first = cntrTree.range[k].first;
+                  last = cntrTree.range[k].second;
+              }
+              const int nCntr = last - first + 1;
+              pointIdx.resize(nCntr);
+              vParticles.assign(nCntr, zero);
+
+              if (calcRadius)
+                  epsastParticles.assign(nCntr, { 1e+5, 1e+5, 1e+5 });
+
+              std::fill(Ek.begin(), Ek.begin() + order, zero);
+
+              for (int j = 0; j < nCntr; ++j)
+                  pointIdx[j] = cntrTree.mortonCodesIdx[first + j];
+
+              bool hasFar = false;
+
+              //Обход влияющего дерева
+              int depth = 0;
+              posStack[0] = 0;
+              nodeStack[0] = nnodes - 1;
+
+              while (depth >= 0)
+              {
+                  int pd = posStack[depth];
+                  int nd = nodeStack[depth];
+
+                  int2 chBoth = child[indexSort[(nnodes - 1) - nd]];
+                  while (pd < 2)
+                  {
+                      const int chd = (pd == 0) ? chBoth.first : chBoth.second;
+                      ++pd;
+                      posStack[depth] = pd;
+
+                      const bool isVortex = (chd >= nbodies);
+
+                      int n;
+                      int srtT = -1;
+
+                      double2 ps;
+                      double sumSide2 = 0.0;
+                      double gm = 0.0;
+                      double sgm2 = 0.0;
+
+                      //Характеристики влияющего кластера
+                      if (isVortex)
+                      {
+                          n = chd - nbodies;
+
+                          const int vortexIndex = mortonCodesIdx[n];
+
+                          ps = object[vortexIndex];
+                          gm = gamma[vortexIndex];
+                          sgm2 = sqr(sigma[vortexIndex]);
+                          sumSide2 = sgm2; //тут как надо в итоге? 
+                      }
+                      else
+                      {
+                          srtT = indexSortT[chd];
+                          n = (nnodes - 1) - srtT;
+
+                          ps = center[chd];
+
+                          const double4& gab = lowerupper[chd];
+
+                          sumSide2 = sqr(gab[2] - gab[0] + gab[3] - gab[1]);
+                      }
+                      const double2 dr = p - ps;
+                      const double r2 = dr.length2();
+                                            
+                      //Влияние одиночного вихря на одиночную контрольную точку
+                      if (isVortex && isCntrLeaf)
+                      {
+                          if (r2 > 0.0 && gm != 0.0)
+                              vParticles[0] += (gm / VMlib::boundDenom(r2, sgm2)) * dr;
+
+                          if (calcRadius)
+                          {
+                              auto& es = epsastParticles[0];
+
+                              if (r2 < es[2] && r2 > 0.0)
+                              {
+                                  const double dst23 = std::min(r2, es[1]);
+
+                                  es[2] = std::max(r2, es[1]);
+                                  es[1] = std::max(dst23, es[0]);
+                                  es[0] = std::min(dst23, es[0]);
+                              }
+                          }
+                          continue;
+                      }
+
+
+                      //MAC
+                      if (sumSide2 + sumSide2Contr < theta2 * r2)
+                      {
+                          hasFar = true;
+
+                          const double2 cftr = (1.0 / r2) * dr;
+                          double2 thetaLoc = cftr;
+                          if (isVortex)//Влияние одиночного дальнего вихря 
+                          {                              
+                              for (int q = 0; q < order; ++q)
+                              {
+                                  Ek[q] += ((q & 1) ? -gm : gm) * thetaLoc;
+
+                                  if (q < order - 1)
+                                      thetaLoc = (q + 1.0) * multz(thetaLoc, cftr);
+                              }
+                          }
+                          else //Влияние кластера 
+                          {
+                              const double2* mom = moms.data() + srtT * orderAlignment;
+                              if (isCntrLeaf) //Влияние кластера на точку 
+                              {
+                                  for (int q = 0; q < order; ++q)
+                                  {
+                                      Ek[0] += multzA(thetaLoc, mom[q]);
+
+                                      if (q < order - 1)
+                                          thetaLoc = multz(thetaLoc, cftr);
+                                  }
+
+                                  if (calcRadius) //тут считается расстояние до центра кластера (влияющего) 
+                                  {
+                                      auto& es = epsastParticles[0];
+
+                                      if (r2 < es[2] && r2 > 0.0)
+                                      {
+                                          const double dst23 = std::min(r2, es[1]);
+
+                                          es[2] = std::max(r2, es[1]);
+                                          es[1] = std::max(dst23, es[0]);
+                                          es[0] = std::min(dst23, es[0]);
+                                      }
+                                  }
+                              }
+                              else //Влияние кластера на кластер
+                              {
+                                  for (int q = 0; q < order; ++q)
+                                  {
+                                      for (int s = q; s >= 0; --s)
+                                          Ek[s] += coef[q][s] * multzA(thetaLoc, mom[q - s]);
+
+                                      if (q < order - 1)
+                                          thetaLoc = (q + 1) * multz(thetaLoc, cftr);
+                                  }
+                              }
+                          }
+                      }//MAC 
+                      else if (!isVortex) //Кластер близко - спуск по дереву 
+                      {
+                          if (pd == 1)
+                          {
+                              posStack[depth] = 1;
+                              nodeStack[depth] = nd;
+
+                              ++depth;
+                          }
+
+                          nd = n;
+                          pd = 0;
+
+                          chBoth = child[indexSort[(nnodes - 1) - nd]];
+                      }
+                      else //Вихрь близко - БС
+                      {
+                          for (int j = 0; j < nCntr; ++j)
+                          {
+                              const int idx = pointIdx[j];
+
+                              const double2 dz = cntrTree.object[idx] - ps;
+                              const double dz2 = dz.length2();
+
+                              if (dz2 > 0.0 && gm != 0.0)
+                                  vParticles[j] += (gm / VMlib::boundDenom(dz2, sgm2)) * dz;
+
+                              if (calcRadius)
+                              {
+                                  auto& es = epsastParticles[j];
+
+                                  if (dz2 < es[2] && dz2 > 0.0)
+                                  {
+                                      const double dst23 = std::min(dz2, es[1]);
+
+                                      es[2] = std::max(dz2, es[1]);
+                                      es[1] = std::max(dst23, es[0]);
+                                      es[0] = std::min(dst23, es[0]);
+                                  }
+                              }
+                          }
+                      }
+                  }//while (pd < 2)
+
+                  //Оба потомка обработаны - снимаем узел со стека
+                  --depth;
+              }//Обход влияющего дерева
+              //Вычисление локального разложения в контрольных точках
+              for (int j = 0; j < nCntr; ++j)
+              {
+                  const int idx = pointIdx[j];
+
+                  double2 v = vParticles[j];
+                  if (hasFar)
+                  {
+                      v += Ek[0];
+
+                      if (!isCntrLeaf)
+                      {
+                          const double2 dz = cntrTree.object[idx] - p;
+                          double2 dzPow = dz;
+
+                          for (int q = 1; q < order; ++q)
+                          {
+                              v += ifac[q + 1] * multzA(Ek[q], dzPow);
+
+                              if (q < order - 1)
+                                  dzPow = multz(dzPow, dz);
+                          }
+                      }
+                  }
+                  vel[idx] = IDPI * v.kcross();
+                  if (calcRadius)
+                  {
+                      const auto& es = epsastParticles[j];
+
+                      epsast[idx] = coefEpsAst * sqrt((es[0] + es[1] + es[2]) / 3.0);
+                  }                  
+              }//Цикл по точкам внутри контр.кластера
+          }//Цикл по контрольным кластерам
+      }//parallel 
+
+      double t2 = omp_get_wtime();
+      return  (float)(t2 - t1);
+  }//DownwardTraversalVorticesToPoints(...)
+
+    float CpuTreeInfo::DownwardTraversalVorticesToPanels(CpuTreeInfo& cntrTree, std::vector<double>& rhs, std::vector<double>& rhsLin, double theta, int order) const
     {
         float t1 = (float)omp_get_wtime();
 
@@ -1276,496 +1991,773 @@ namespace VM2D
         using double2 = Point2D;
         using int2 = std::pair<int, int>;
 
-        if (object.size() > 0)
+        const int nbodies = (int)object.size(); //количество вихрей
+        const int npoints = (int)cntrTree.object.size(); //количество панелей
+
+        rhs.assign(npoints, 0.0);
+        bool linScheme = false;
+        if (cntrTree.schemeType == scheme_T::linScheme)
+            linScheme = true;
+
+        if (linScheme)
+            rhsLin.assign(npoints, 0.0);
+        else
+            rhsLin.clear();
+
+        if (nbodies <= 0 || npoints <= 0)
+            return 0.0f;
+
+
+        const int nnodes = 2 * nbodies - 1; //количество узлов дерева вихрей (листья-вихри + внутренние узлы) 
+
+        const int maxDepth = 32;
+        const double theta2 = theta * theta;
+
+        //вспомогательные массивы коэффициентов 
+        std::array<double, orderAlignment> intWeight;
+        std::array< std::array<double, orderAlignment>, orderAlignment> coef;
+
+        for (int q = 0; q < order; ++q)
         {
-#pragma omp parallel
+            if (!(q & 1))
+                intWeight[q] = ifac[q + 1] / (q + 1.0);
+            else
+                intWeight[q] = 0.5 * ifac[q + 1] / (q + 2.0);
+
+            for (int s = 0; s <= q; ++s)
+                coef[q][s] = ((s & 1) ? -1.0 : 1.0) * ifac[q - s + 1];
+            
+        }
+
+#pragma omp parallel 
+        {
+            //Локальные массивы характеристик панелей в контр.кластере
+            std::vector<int> panelIdx; //Индекс панели
+            std::vector<double2> rPan; //Направляющий вектор панели
+
+            std::vector<double> idlen; //Обратная длина
+            std::vector<double> dilen; //Длина
+            std::vector<double2> tau; //Орт касательной, только для Т1 
+
+            std::vector<double> val;  //Накопленное влияния Т0
+            std::vector<double> valLin; //Накопленное влияния Т1
+             
+            std::array<double2, orderAlignment> Ek; //Коэффициенты локального разложения относительно центра контрольного кластера
+            std::array<double2, orderAlignment> Eloc; //Коэффициенты локального разложения относительно центра панели
+            std::array<double2, orderAlignment> hPow; //Степени векторов от центра панели до центра кластера
+
+            int posStack[maxDepth];
+            int nodeStack[maxDepth];
+
+
+#pragma omp for schedule(dynamic, 1) 
+            for (int indexK = 0; indexK < (int)cntrTree.indexControlCells.size(); ++indexK)
             {
-                double itolsq = 1.0 / (theta * theta);
+                const int k = cntrTree.indexControlCells[indexK]; //индекс контрольного кластера
+                const bool isCntrLeaf = (k >= npoints);
+                double2 p; //Центр контрольного кластера
+                double sumSide2Contr; //квадрат ААВВ
+                int first, last;  //индексы первой и последней панелей в контр.кластере
 
-                const int nbodies = (int)object.size(); //количество вихрей
-                const int nnodes = 2 * nbodies - 1; //количество узлов дерева вихрей (листья-вихри + внутренние узлы)
-                const int npoints = (int)cntrTree.object.size(); //количество точек наблюдения
-
-                int nd;      // индекс родительской ячейки дерева, которую обходим, и которая находится на верхушке стека; 
-                int2 chBoth; //индексы обоих потомков узла nd
-                int pd;      // 0 или 1 --- какого потомка ячейки nd обходим (левого или правого)   
-
-                // для вычисления квадратов расстояний до трех ближайших вихрей
-                double d_1, d_2, d_3, dst23, dst12;
-                int indexOfPoint; //истинный индекс точки наблюдения	
-                int srtT;         //истинный индекс внутреннего узла дерева
-
-                double2 p;        //координаты точки наблюдения
-                double2 v{ 0.0,0.0 };        //результат расчета скорости в точке наблюдения
-
-                bool isVortex;             //признак того, что обрабатываемая вершина - лист
-                double2 ps;       //координаты влияющего вихря, если обрабатываемая вершина --- лист, или центра влияющей ячейки, если обрабатывается внутренняя ячейка дерева
-                double gm;        //циркуляция вихря, если обрабатываемая вершина --- лист, или 0-й мультипольный момент (суммарная циркуляция вихрей) если обрабатывается внутренняя ячейка дерева
-                double sgm2;
-                double sgm2Contr;
-                double sumSide2;  //габариты обрабатываемой ячейки
-                double2 dr;       //радиус-вектор из центра влияющей ячейки в точку наблюдения    
-                double r2;        //квадрат модуля предыдущего
-
-                const int maxDepth = 32;
-
-                int posStack[maxDepth];
-                int nodeStack[maxDepth];
-                int depth;
-                const Point2D* mom = nullptr;
-
-#pragma omp for schedule(dynamic,1) 
-                for (int indexK = 0; indexK < (int)cntrTree.indexControlCells.size(); ++indexK)
+                //В контрольном кластере ровно одна панель
+                if (isCntrLeaf)
                 {
-                    const int k = cntrTree.indexControlCells[indexK];
-                    std::vector<Point2D> vParticles;
-                    std::vector<numvector<double, 3>> epsastParticles;
+                    first = last = k - npoints;
 
-                    v.toZero();
-                    d_1 = d_2 = d_3 = 1e+5;
-                    std::vector<Point2D> Ek(order, { 0.0, 0.0 });
+                    const int idx = cntrTree.mortonCodesIdx[first];
 
-                    bool isCntrLeaf = (k >= npoints);
+                    p = cntrTree.object[idx];
 
-                    if (isCntrLeaf)
+                    const double4& pnl = cntrTree.gabForLeaves[idx];
+
+                    sumSide2Contr = sqr(fabs(pnl[2] - pnl[0]) + fabs(pnl[3] - pnl[1])); 
+                    //sumSide2Contr = (double2{ fabs(pnl[2] - pnl[0]), fabs(pnl[3] - pnl[1]) }).length2();
+                }
+                else //Контрольный кластер из нескольких панелей
+                {
+                    p = cntrTree.center[k];
+
+                    const double4& gab = cntrTree.lowerupper[k];
+
+                    sumSide2Contr = sqr(gab[2] - gab[0] + gab[3] - gab[1]);
+
+                    first = (k == 0) ? 0 : cntrTree.range[k].first;
+                    last = (k == 0) ? (npoints - 1) : cntrTree.range[k].second;
+                }
+
+                const int nPnl = last - first + 1;  //Количество панелей в контр.кластере
+                
+
+                panelIdx.resize(nPnl);
+                rPan.resize(nPnl);
+                idlen.resize(nPnl);
+                dilen.resize(nPnl);
+                tau.resize(nPnl);
+
+                val.assign(nPnl, 0.0);
+
+                if (linScheme)
+                    valLin.assign(nPnl, 0.0);
+
+                //Вычисление характеристик панелей в контр.кластере
+                for (int j = 0; j < nPnl; ++j)
+                {
+                    const int idx = cntrTree.mortonCodesIdx[first + j];
+                    panelIdx[j] = idx;
+                    const double4& pnl = cntrTree.gabForLeaves[idx];
+                    rPan[j] = double2{ pnl[2] - pnl[0], pnl[3] - pnl[1] };
+                    dilen[j] = cntrTree.panelLength[idx];
+                    idlen[j] = 1.0 / dilen[j];
+                    tau[j] = idlen[j] * rPan[j];
+                }
+
+                std::fill(Ek.begin(), Ek.begin() + order, double2{ 0.0, 0.0 }); //размер = order
+                bool hasFar = false; //если все вихри оказались в ближней зоне
+
+                // Обход влияющего дерева
+                int depth = 0;
+                posStack[0] = 0;
+                nodeStack[0] = nnodes - 1;
+
+
+                while (depth >= 0)
+                {
+                    int pd = posStack[depth];
+                    int nd = nodeStack[depth];
+                    int2 chBoth = child[indexSort[(nnodes - 1) - nd]];
+
+                    while (pd < 2)
                     {
-                        const int leafIndex = cntrTree.mortonCodesIdx[k - npoints];
-                        indexOfPoint = leafIndex;
-                        p = cntrTree.object[leafIndex];
-                        sgm2Contr = sqr(sigma[leafIndex]);
-                    }
-                    else
-                    {
-                        p = cntrTree.center[k];
-                        const Point4D& gab = cntrTree.lowerupper[k];
-                        sgm2Contr = sqr((gab[2] - gab[0] + gab[3] - gab[1]));
-                        vParticles.resize(cntrTree.range[k].second - cntrTree.range[k].first + 1, { 0.0, 0.0 });
-                        epsastParticles.resize(cntrTree.range[k].second - cntrTree.range[k].first + 1, { 1e+5, 1e+5, 1e+5 });
-                    }
+                        const int chd = (pd == 0) ? chBoth.first : chBoth.second;
+                        ++pd;
+                        posStack[depth] = pd;
 
-                    depth = 0;
-                    posStack[0] = 0;
-                    nodeStack[0] = nnodes - 1;
+                        const bool isVortex = (chd >= nbodies);
+                        int n;
+                        int srtT = -1;
+                        double2 ps;
+                        double gm = 0.0;
+                        double sumSide2 = 0.0;
 
-                    while (depth >= 0)
-                    {
-                        pd = posStack[depth];
-                        nd = nodeStack[depth];
-
-                        chBoth = child[indexSort[(nnodes - 1) - nd]];
-
-                        while (pd < 2)
-                        {
-                            const int chd = (pd == 0) ? chBoth.first : chBoth.second;
-
-                            ++pd;
-                            posStack[depth] = pd;
-
-                            isVortex = (chd >= nbodies);
-
-                            int n;
-                            if (isVortex)
-                            {
-                                n = chd - nbodies;
-                                const int vortexIndex = mortonCodesIdx[n]; // истинный индекс вихря
-
-                                ps = object[vortexIndex];
-                                gm = gamma[vortexIndex];
-                                sgm2 = sqr(sigma[vortexIndex]);
-                                sumSide2 = 0.0;                 // ???
-                            }
-                            else
-                            {
-                                srtT = indexSortT[chd];
-                                n = (nnodes - 1) - srtT;
-
-                                ps = center[chd];
-
-                                const Point4D& gab = lowerupper[chd];
-                                sumSide2 = sqr((gab[2] - gab[0] + gab[3] - gab[1]));
-                            }
-
-                            dr = p - ps;
-                            r2 = dr[0] * dr[0] + dr[1] * dr[1];
-                            if ((isVortex && isCntrLeaf) || ((sumSide2 + sgm2Contr) * itolsq < r2)) // если выполнен критерий дальности (может быть как влияние кластера, так и одного дальнего вихря)
-                            {
-                                // Если это ячейка, берём её mm
-                                if (!isVortex)
-                                {
-                                    mom = moms.data() + srtT * orderAlignment;
-                                    gm = mom[0][0]; // нулевой момент = суммарная циркуляция
-                                    sgm2 = 0.0;
-                                }
-
-                                if ((calcRadius) && (isCntrLeaf))
-                                {
-                                    if ((r2 < d_3) && (r2 > 0.0))
-                                    {
-                                        dst23 = std::fmin(r2, d_2);
-                                        d_3 = std::fmax(r2, d_2);
-
-                                        dst12 = std::fmin(dst23, d_1);
-                                        d_2 = std::fmax(dst23, d_1);
-
-                                        d_1 = dst12;
-                                    }
-                                }
-                                const double f = gm / std::fmax(r2, sgm2);
-
-                                if (isCntrLeaf)
-                                    v += f * dr;
-
-                                if (!isCntrLeaf)
-                                    Ek[0] += f * dr;  // = theta[m] * m[m]
-
-                                // Вклад высших мм если влияет ячейка
-                                if ((order > 1) && r2 > 0.0)
-                                {
-                                    Point2D cftr = (1.0 / r2) * dr;
-                                    Point2D th = cftr;
-
-                                    if (isVortex)
-                                    {
-                                        if (!isCntrLeaf)
-                                            for (int s = 1; s < order; ++s)
-                                            {
-                                                th = s * multz(th, cftr);
-                                                Ek[s] += (s % 2 ? -1.0 : 1.0) * th * gm;
-                                            }
-                                    }
-                                    else
-                                    {
-                                        for (int s = 1; s < order; ++s)
-                                        {
-                                            th = s * multz(th, cftr);
-
-                                            if (isCntrLeaf)
-                                            {
-                                                Point2D add = ifac[s + 1] * multzA(th, mom[s]);
-                                                v += add;
-                                            }
-                                            else
-                                            {
-                                                for (int q = 0; q <= s; ++q)
-                                                {
-                                                    //if (s == q)
-                                                    //    std::cout << "E[" << q << "] += " << (q % 2 ? -1.0 : 1.0) << " * " << ifac[s - q + 1] << " * " << th << " * " << mom[s - q] << "\n";
-                                                    Ek[q] += ((q % 2 ? -1.0 : 1.0) * ifac[s - q + 1]) * multzA(th, mom[s - q]);
-                                                }
-
-                                                if (s == order - 1)
-                                                    Ek[0] += ifac[s + 1] * multzA(multz(th, cftr), mom[s]);
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                            else if (!isVortex)
-                            {
-                                // Ячейка слишком близка -> спускаемся ниже по дереву
-                                if (depth + 1 < maxDepth)
-                                {
-                                    if (pd == 1)//если это была обработка левого потомка, и по нему пришлось идти вниз по дереву
-                                    {
-                                        posStack[depth] = 1;
-                                        nodeStack[depth] = nd;
-                                        ++depth;
-                                    }
-
-                                    nd = n;
-                                    pd = 0;
-
-                                    chBoth = child[indexSort[(nnodes - 1) - nd]];
-                                }
-                            }
-                            else if (!isCntrLeaf)
-                            {
-                                for (int pnt = cntrTree.range[k].first; pnt <= cntrTree.range[k].second; ++pnt)
-                                {
-                                    Point2D dz = cntrTree.object[cntrTree.mortonCodesIdx[pnt]] - ps;
-                                    double dz2 = dz.length2();
-
-                                    vParticles[pnt - cntrTree.range[k].first] += (gm / std::fmax(dz2, sgm2)) * dz;
-
-                                    if (calcRadius)
-                                    {
-                                        double& m_3 = epsastParticles[pnt - cntrTree.range[k].first][2];
-                                        double& m_2 = epsastParticles[pnt - cntrTree.range[k].first][1];
-                                        double& m_1 = epsastParticles[pnt - cntrTree.range[k].first][0];
-
-                                        if ((dz2 < m_3) && (dz2 > 0.0))
-                                        {
-                                            dst23 = std::fmin(dz2, m_2);
-                                            m_3 = std::fmax(dz2, m_2);
-
-                                            dst12 = std::fmin(dst23, m_1);
-                                            m_2 = std::fmax(dst23, m_1);
-
-                                            m_1 = dst12;
-                                        }
-                                    }
-                                }
-                            } //  БС                                                
-                        }//while pd
-
-                         // Оба потомка обработаны -> снимаем узел со стека
-                        --depth;
-                    }//while depth
-
-
-                    if (isCntrLeaf)
-                    {
-                        vel[indexOfPoint] = IDPI * v.kcross();
-                        if (calcRadius)
-                            epsast[indexOfPoint] = coefEpsAst * sqrt((d_1 + d_2 + d_3) / 3.0);
-                    }
-                    else
-                    {
-                        for (int pnt = cntrTree.range[k].first; pnt <= cntrTree.range[k].second; ++pnt)
-                        {
-                            Point2D dz = cntrTree.object[cntrTree.mortonCodesIdx[pnt]] - p;
-                            Point2D dzPow = dz;
-                            v = Ek[0] + vParticles[pnt - cntrTree.range[k].first];
-                            for (int q = 1; q < order; ++q)
-                            {
-                                v += ifac[q + 1] * multzA(Ek[q], dzPow);
-                                dzPow = multz(dzPow, dz);
-                            }
-                            vel[cntrTree.mortonCodesIdx[pnt]] = IDPI * v.kcross();
-
-                            if (calcRadius)
-                            {
-                                const auto& es = epsastParticles[pnt - cntrTree.range[k].first];
-                                epsast[cntrTree.mortonCodesIdx[pnt]] = coefEpsAst * sqrt((es[0] + es[1] + es[2]) / 3.0);
-                            }
-                        }
-                    }
-                }//for k
-            }
-        }//pragma omp parallel
-
-        float t2 = (float)omp_get_wtime();
-        return (t2 - t1);
-    }//DownwardTraversalVorticesToPoints(...)
-
-
-  float CpuTreeInfo::DownwardTraversalVorticesToPanels(CpuTreeInfo& cntrTree, std::vector<double>& rhs, std::vector<double>& rhsLin, double theta, int order)
-  {
-      float t1 = (float)omp_get_wtime();
-
-      using double4 = Point4D;
-      using double2 = Point2D;
-      using int2 = std::pair<int, int>;
-
-      const int nbodies = (int)object.size(); //количество вихрей
-      const int npoints = (int)cntrTree.object.size(); //количество панелей
-
-      rhs.assign(npoints, 0.0);
-      bool scheme = false;
-      if (cntrTree.schemeType == scheme_T::linScheme)
-          scheme = true;
-
-      if(scheme)
-          rhsLin.assign(npoints, 0.0); 
-      else
-          rhsLin.clear();
-
-      if (nbodies <= 0 || npoints <= 0)
-          return 0.0f;
-
-//#pragma omp parallel
-      {
-          double itolsq = 1.0 / (theta * theta);
-          const int nnodes = 2 * nbodies - 1; //количество узлов дерева вихрей (листья-вихри + внутренние узлы) 
-
-          const int maxDepth = 32;
-
-#pragma omp parallel for schedule(dynamic, 5)//Временно: обход по панелям как на GPU!!!
-          for (int k = 0; k < npoints; ++k)
-          {
-              const int indexOfPoint = cntrTree.mortonCodesIdx[k];      //истинный индекс точки наблюдения	
-              const double2 p = cntrTree.object[indexOfPoint];          //координаты центра панели
-              const double4& pnl = cntrTree.gabForLeaves[indexOfPoint]; //начало и конец панели наблюдения
-              const double2 beg{ pnl[0], pnl[1] };                      //отдельно начало
-              const double2 end{ pnl[2], pnl[3] };                      //отдельно конец
-              const double2 rPan = end - beg;                           //направляющий вектор панели
-              const double dlen2 = rPan.length2();                      //длина панели в квадрате
-              const double idlen = 1.0 / sqrt(dlen2);                   //обратная длина
-              const double2 tau = idlen * rPan;                         //вектор касательной к панели, направленный от начала к концу
-              double val = 0.0;                                         //обнуление результата (константная составляющая скорости)
-              double vallin = 0.0;                                      //обнуление результата (линейная составляющая скорости)
-              int posStack[maxDepth];
-              int nodeStack[maxDepth];
-              std::array<double2, orderAlignment> Eloc;                 //коэффициенты локальных разложений
-
-              int depth = 0;
-              posStack[0] = 0;
-              nodeStack[0] = nnodes - 1;
-              while (depth >= 0)
-              {
-                  int pd = posStack[depth];                             //0 или 1 --- какого потомка ячейки nd обходим (левого или правого)   
-                  int nd = nodeStack[depth];                            //индекс родительской ячейки дерева, которую обходим, и которая находится на верхушке стека;  
-
-                  int2 chBoth = child[indexSort[(nnodes - 1) - nd]];    //индексы обоих потомков узла nd
-                  while (pd < 2)
-                  {
-                      const int chd = (pd == 0) ? chBoth.first : chBoth.second;
-                      ++pd;
-                      posStack[depth] = pd;
-                      
-                      const bool isVortex = (chd >= nbodies);           //признак того, что обрабатывамая ячейка --- лист (в правой половине дерева в порядке karrasOrder)
-
-                      int n;                                            //для хранения индекса вихря или индекса ячейки
-                      int srtT = -1;                                    //истинный индекс внутреннего узла дерева
-
-                      double2 ps;                                       //координаты влияющего вихря, если обрабатываемая вершина --- лист, или центра влияющей ячейки, если обрабатывается внутренняя ячейка дерева
-                      double gm = 0.0;                                  //циркуляция вихря, если обрабатываемая вершина --- лист, или 0-й мультипольный момент (суммарная циркуляция вихрей) если обрабатывается внутренняя ячейка дерева
-
-                      double sumSide2 = 0.0;                            //габариты обрабатываемой ячейки
-
-                      const Point2D* mom = nullptr;                     //указатель на набор мультипольных моментов влияющей ячейки
-                      
+                        //Характеристики влияющего кластера
                       if (isVortex)                                     //если лист
                       {
                           n = chd - nbodies;                            //номер вихря в Мортоновском порядке
                           const int vortexIndex = mortonCodesIdx[n];    //истинный номер вихря
                             
                           ps = object[vortexIndex];                     //координаты влияющего вихря
-                          gm = gamma[vortexIndex];                      //циркуляция влияющего вихря
+                          
+                          if (this->objectType == object_T::point4)
+                            gm = gamma[vortexIndex];                      //циркуляция влияющего вихря
+                          else
+                            gm = freeVortex[vortexIndex];                 //циркуляция влияющей панели)
+
 
                           sumSide2 = 0.0;                               //листовая ячейка (вихрь) размера не имеет, т.к. является точкой
+
+                          if (this->objectType == object_T::panel) 
+                          {
+                              const double4& gab = gabForLeaves[mortonCodesIdx[n]];  //vortexIndex = mortonCodesIdx[n]
+                              double2 infbeg{ gab[0], gab[1] };
+
+                              const double2 pnlVec = { gab[2] - gab[0], gab[3] - gab[1]};
+                              ps = double2{ 0.5 * (gab[0] + gab[2]), 0.5 * (gab[1] + gab[3])};
+
+                              double lj = sqrt(pnlVec[0] * pnlVec[0] + pnlVec[1] * pnlVec[1]);
+
+                              sumSide2 = fabs(pnlVec[0]) + fabs(pnlVec[1]);
+                              sumSide2 *= sumSide2;
+                          }
+
                       }//if (isVortex)
                       else
-                      {
-                          srtT = indexSortT[chd];                       //номер внутреннего узла в "развернутом порядке burtscherOrder" (когда корень --- 0-й), отвечающий узлу chd
-                          n = (nnodes - 1) - srtT;                      //номер внутреннего узла в порядке burtscherOrder (когда корень --- последний)
-                          ps = center[chd];                             //координаты центра внутреннего узла --- влияющей ячейки
+                        {
+                            srtT = indexSortT[chd];
+                            n = (nnodes - 1) - srtT;
 
-                          const double4& gab = lowerupper[chd];                     //габарит влияющей ячейки
-                          const double sumSide = gab[2] - gab[0] + gab[3] - gab[1]; //сумма габаритов (полупериметр)
-                          sumSide2 = sumSide * sumSide;                             //квадрат суммы габаритов влияющей ячейки    
-                      }//if (!isVortex)
+                            ps = center[chd];
 
-                      const double2 dr = p - ps;                        //радиус-вектор из центра влияющей ячейки в точку наблюдения  
-                      const double r2 = dr[0] * dr[0] + dr[1] * dr[1];  //квадрат модуля предыдущего
+                            const double4& gab = lowerupper[chd];
+                            sumSide2 = sqr(gab[2] - gab[0] + gab[3] - gab[1]);
+                        }
 
-                      // Для вихря всегда считаем точное влияние. Для ячейки проверяем MAC.
-                      if (isVortex || (sumSide2 + dlen2) * itolsq < r2)
-                      {
-                          if (isVortex)                     //если лист --- считаем напрямую
-                          {
-                              const double2 ss = ps - beg;
-                              const double2 pp = ps - end;
+                        const double2 dr = p - ps;
+                        const double r2 = dr.length2();
 
-                              const double alpha = atan2(pp[0] * ss[1] - pp[1] * ss[0], pp[0] * ss[0] + pp[1] * ss[1]);
+                        const bool far = sumSide2 + sumSide2Contr < theta2* r2;
+                        if (far && !(isVortex && isCntrLeaf)) //Дальняя зона
+                        {
+                            hasFar = true;
+                            const double2 cftr = (1.0 / r2) * dr;
+                            double2 thetaLoc = cftr;
 
-                              if (r2 > 1e-20)
-                                  val -= gm * alpha;
+                            if (isVortex) //Влияние одиночного дальнего вихря
+                            {
+                                for (int s = 0; s < order; ++s)
+                                {
+                                    const double sign = (s & 1) ? -1.0 : 1.0;
 
-                              if (scheme) //если схема Т1
-                              {
-                                  const double txx = tau[0] * tau[0];
-                                  const double txy = tau[0] * tau[1];
-                                  const double tyy = tau[1] * tau[1];
+                                    Ek[s] += (sign * gm) * thetaLoc;
 
-                                  double2 u1;
+                                    if (s < order - 1)
+                                        thetaLoc = (s + 1.0) * multz(thetaLoc, cftr);
+                                }
+                            }
+                            else  //Влияние дальнего кластера вихрей
+                            {
+                                const double2* mom = moms.data() + srtT * orderAlignment;
+                                for (int q = 0; q < order; ++q)
+                                {
+                                    for (int s = q; s >= 0; --s)
+                                        Ek[s] += coef[q][s] * multzA(thetaLoc, mom[q - s]);
+                                    
 
-                                  u1[0] = (pp[0] + ss[0]) * (txx - tyy) + 2.0 * (pp[1] + ss[1]) * txy;
+                                    if (q < order - 1)
+                                        thetaLoc = (q + 1.0) * multz(thetaLoc, cftr);
+                                }
+                            }
+                        }
+                        else if (!isVortex) //Близкий кластер - спуск по дереву
+                        {
+                            if (depth + 1 < maxDepth)
+                            {
+                                if (pd == 1)
+                                {
+                                    posStack[depth] = 1;
+                                    nodeStack[depth] = nd;
 
-                                  u1[1] = (pp[1] + ss[1]) * (tyy - txx) + 2.0 * (pp[0] + ss[0]) * txy;
+                                    ++depth;
+                                }
 
-                                  const double lambda = 0.5 * log(ss.length2() / pp.length2());
+                                nd = n;
+                                pd = 0;
 
-                                  const double tempVelLin = gm * (alpha * (u1[0] * tau[0] + u1[1] * tau[1]) +
-                                                                 lambda * (-u1[1] * tau[0] + u1[0] * tau[1]));
+                                chBoth = child[indexSort[(nnodes - 1) - nd]];
+                            }
+                        }
+                        else //Близкий вихрь - точное влияние
+                        {
+                            for (int j = 0; j < nPnl; ++j)
+                            {
+                                const int idx = panelIdx[j];
+                                const double4& pnl = cntrTree.gabForLeaves[idx];
+                                
+                                if (this->objectType == object_T::point4)
+                                {                                                                       
+                                    const double2 ss{ ps[0] - pnl[0],ps[1] - pnl[1] };
+                                    const double2 pp{ ps[0] - pnl[2], ps[1] - pnl[3] };
+                                    const double alpha = atan2(pp[0] * ss[1] - pp[1] * ss[0], pp[0] * ss[0] + pp[1] * ss[1]);
+                                    const double2 dz = ps - cntrTree.object[idx]; //вектор от середины конкретной панели к вихрю
 
-                                  vallin -= 0.5 * idlen * tempVelLin;
-                              }//if(linScheme)
-                          }//if (isVortex)
-                          else              //если не лист --- мультипольное приближение
-                          {
-                              mom = moms.data() + srtT * orderAlignment;
-                              //std::vector<double2> Eloc(order, double2{ 0.0, 0.0 });
-                              std::fill(Eloc.begin(), Eloc.begin() + order, double2{ 0.0, 0.0 }); //обнуляем коэффициенты локального разложения 
+                                    //Константная составляющая
+                                    if (dz.length2() > 1e-20)
+                                        val[j] -= gm * alpha;
 
-                              double2 thetaLoc = (1.0 / r2) * (p - ps);
+                                    //Линейная составляющая
+                                    if (linScheme)
+                                    {
+                                        const double lambda = 0.5 * log(ss.length2() / pp.length2());
+                                        const double dTau = dz[0] * tau[j][0] + dz[1] * tau[j][1];
+                                        const double dNorm = dz[1] * tau[j][0] - dz[0] * tau[j][1];
 
-                              // Коэффициенты локального разложения
-                              for (int q = 0; q < order; ++q)
-                              {
-                                  for (int s = q; s >= 0; --s)
-                                  {
-                                      const double sign = ((2 * q - s) & 1) ? -1.0 : 1.0;
+                                        valLin[j] -= gm * idlen[j] * (alpha * dTau + lambda * dNorm);
+                                    }
+                                }// if (this->objectType == object_T::point4)
+                                else if (this->objectType == object_T::panel)
+                                {
+                                    int infn = chd - (int)object.size();
+                                    const double4& infgab = gabForLeaves[mortonCodesIdx[infn]]; //начало и конец влияющей панели
+                                    const double2 infbeg{ infgab[0], infgab[1] };      //отдельно начало
+                                    const double2 infend{ infgab[2], infgab[3] };      // и конец
+                                    n = chd - nbodies;                            //номер вихря в Мортоновском порядке
+                                    const int vortexIndex = mortonCodesIdx[n];    //истинный номер вихря                                  
+                                    double gmlin = 0.0;
+                                    if (linScheme)
+                                        gmlin = freeVortexLin[vortexIndex];
 
-                                      Eloc[s] += sign * ifac[q - s + 1] * multzA(thetaLoc, mom[q - s]);
-                                  }
+                                    const double2 infpan = infend - infbeg;
 
-                                  thetaLoc = ((q + 1.0) / r2) * multz(thetaLoc, p - ps);
-                              }
+                                    double2 end = { pnl[2], pnl[3] };
+                                    double2 beg = { pnl[0], pnl[1] };
 
-                              // Интегрирование локального разложения по панели для T0 и T1
-                              double2 v = 0.5 * Eloc[0];
+                                    if ((beg - infbeg).length2() > 1e-20)
+                                    {
+                                        double2 i00;
+                                        double2 dj;
+                                        const double2& di = rPan[j];
+                                        double djlen;
+                                        double ilenj;
+                                        double2 tauj;
+                                        double2 p1, s1, p2, s2;
+                                        bool condBefore, condAfter;
+                                        //if (iter == 0)
+                                        //{
+                                        dj = infpan;
+                                        djlen = dj.length();
+                                        ilenj = 1.0 / djlen;
+                                        tauj = ilenj * dj;
 
-                              double2 vL{ 0.0, 0.0 };
 
-                              double2 kp = rPan;
-                              double2 mulP = kp;
 
-                              double2 taudL = (0.5 / dlen2) * rPan;
+                                        p1 = end - infend;
+                                        s1 = end - infbeg;
+                                        p2 = beg - infend;
+                                        s2 = beg - infbeg;
 
-                              const double2 taudLc = taudL;
+                                        condBefore = ((beg - infend).length2() < 1e-20);
+                                        condAfter = ((end - infbeg).length2() < 1e-20);
 
-                              for (int kk = 1; kk < order; ++kk)
-                              {
-                                  mulP = multz(mulP, kp);
+                                        double alpha[3] = { \
+                                            condAfter ? 0.0 : Alpha(s2, s1), \
+                                            Alpha(s2, p1), \
+                                            condBefore ? 0.0 : Alpha(p1, p2) \
+                                        };
 
-                                  taudL *= 0.5;
-                                  
-                                  if (!(kk & 1))              // Константная проекционная функция
-                                    v += ifac[kk + 2] * multz(Eloc[kk], multzA(taudL, mulP));                                  
-                                  else if(scheme)             // Линейная проекционная функция 
-                                    vL += ifac[kk + 3] * multz(Eloc[kk], multzA(multz(taudL, taudLc), multz(mulP, (kk + 1.0) * rPan)));
-                              }
+                                        double lambda[3] = { \
+                                            condAfter ? 0.0 : Lambda(s2, s1), \
+                                            Lambda(s2, p1), \
+                                            condBefore ? 0.0 : Lambda(p1, p2) \
+                                        };
 
-                              val += 2.0 * (-v[1] * rPan[0] + v[0] * rPan[1]);
-                              if(scheme)
-                                  vallin += 2.0 * (-vL[1] * rPan[0] + vL[0] * rPan[1]);
-                          }
-                      }//MAC                
-                      else //ячейка близкая --- спускаемся по дереву
-                      {
-                          if (depth + 1 < maxDepth)
-                          {
-                              if (pd == 1)          //если это была обработка левого потомка, и по нему пришлось идти вниз по дереву
-                              {
-                                  posStack[depth] = 1;
-                                  nodeStack[depth] = nd;
+                                        double2 v00_0 = Omega(s1, tau[j], tauj);
+                                        double2 v00_1 = Omega(di, tau[j], tauj);
+                                        double2 v00_2 = Omega(p2, tau[j], tauj);
 
-                                  ++depth;
-                              }
+                                        i00[0] =
+                                            ilenj * (alpha[0] * v00_0[0] - alpha[1] * v00_1[0] + alpha[2] * v00_2[0] \
+                                                - (lambda[0] * v00_0[1] - lambda[1] * v00_1[1] + lambda[2] * v00_2[1]));
+                                        i00[1] =
+                                            ilenj * (alpha[0] * v00_0[1] - alpha[1] * v00_1[1] + alpha[2] * v00_2[1] \
+                                                + (lambda[0] * v00_0[0] - lambda[1] * v00_1[0] + lambda[2] * v00_2[0]));
+                                        //}
 
-                              nd = n;
-                              pd = 0;
+                                        double tempVelNew = -gm * (i00 & tau[j]);
+                                        val[j] -= tempVelNew;
+                                        if (linScheme)
+                                        {
+                                            double2 i01, i10, i11;
+                                            double s1len2 = s1[0] * s1[0] + s1[1] * s1[1];
 
-                              chBoth = child[indexSort[(nnodes - 1) - nd]];
-                          }
-                      }
-                  }//while (pd < 2)
-                  --depth;          // Оба потомка обработаны -> снимаем узел со стека
-              }//while (depth >= 0)
+                                            double2 om1 = Omega(s1, tau[j], tauj);
+                                            double2 om2 = Omega(s1 + p2, tauj, tauj);
+                                            double sc = (p1[0] + s1[0]) * tauj[0] + (p1[1] + s1[1]) * tauj[1];
 
-              const double cf = IDPI * idlen;
+                                            const double hLj = 0.5 * ilenj;
+                                            const double pA = hLj * sc;
+                                            const double pB = hLj * s1len2;
+                                            const double hLij = hLj * dilen[j];
 
-              rhs[indexOfPoint] = cf * val;
-              if(scheme)
-                  rhsLin[indexOfPoint] = cf * vallin;
-          }//for npoints
-      }
+                                            double2 v01_0 = pA * om1 - pB * tau[j];
+                                            double2 v01_1 = hLij * om2;
 
-      float t2 = (float)omp_get_wtime();
-      return (t2 - t1);
-  }//DownwardTraversalVorticesToPanels(...)
+                                            i01[0] =
+                                                ilenj * ((alpha[0] + alpha[2]) * v01_0[0] - (alpha[1] + alpha[2]) * v01_1[0]\
+                                                    - (((lambda[0] + lambda[2]) * v01_0[1] - (lambda[1] + lambda[2]) * v01_1[1]) - 0.5 * dilen[j] * tauj[1]));
+                                            i01[1] =
+                                                ilenj * ((alpha[0] + alpha[2]) * v01_0[1] - (alpha[1] + alpha[2]) * v01_1[1]\
+                                                    + (((lambda[0] + lambda[2]) * v01_0[0] - (lambda[1] + lambda[2]) * v01_1[0]) - 0.5 * dilen[j] * tauj[0]));
 
+                                            double2 om3 = Omega(s1 + p2, tau[j], tau[j]);
+
+                                            const double hLi = 0.5 * idlen[j];
+                                            const double pC = hLi * ((s1 + s2) & tau[j]);
+                                            const double pD = hLi * s1len2;
+                                            const double hLji = hLi * djlen;
+
+                                            double2 v10_0 = pC * om1 - pD * tauj;
+                                            double2 v10_1 = hLji * om3;
+
+                                            i10[0] =
+                                                ilenj * (-(alpha[0] + alpha[2]) * v10_0[0] + alpha[2] * v10_1[0] \
+                                                    - ((-(lambda[0] + lambda[2]) * v10_0[1] + lambda[2] * v10_1[1]) + 0.5 * djlen * tau[j][1]));
+                                            i10[1] = ilenj * (-(alpha[0] + alpha[2]) * v10_0[1] + alpha[2] * v10_1[1] \
+                                                + ((-(lambda[0] + lambda[2]) * v10_0[0] + lambda[2] * v10_1[0]) + 0.5 * djlen * tau[j][0]));
+
+                                            double2 om4 = Omega(s1 - 3.0 * p2, tau[j], tauj);
+                                            double2 om5 = Omega(di, tauj, tauj);
+                                            double2 om6 = Omega(dj, tau[j], tau[j]);
+                                            double sc4 = s1[0] * om4[0] + s1[1] * om4[1];
+
+                                            const double mn = idlen[j] * ilenj / 12.0;
+                                            const double qA = mn * 2.0 * sc4 - 0.25;
+                                            const double qB = mn * s1len2;
+
+                                            double2 v11_0 = qA * om1 - qB * (s1 - 3 * p2);
+
+                                            double qC = hLij / 6.0;
+                                            double qD = hLji / 6.0;
+
+                                            double2 v11_1 = qC * om5;
+                                            double2 v11_2 = qD * om6;
+
+                                            i11[0] =
+                                                ilenj * ((alpha[0] + alpha[2]) * v11_0[0] - (alpha[1] + alpha[2]) * v11_1[0] - alpha[2] * v11_2[0]\
+                                                    - ((lambda[0] + lambda[2]) * v11_0[1] - (lambda[1] + lambda[2]) * v11_1[1] - lambda[2] * v11_2[1] \
+                                                        + 1.0 / 12.0 * (djlen * tau[j][1] + dilen[j] * tauj[1] - 2.0 * om1[1])));
+                                            i11[1] =
+                                                ilenj * ((alpha[0] + alpha[2]) * v11_0[1] - (alpha[1] + alpha[2]) * v11_1[1] - alpha[2] * v11_2[1]\
+                                                    + ((lambda[0] + lambda[2]) * v11_0[0] - (lambda[1] + lambda[2]) * v11_1[0] - lambda[2] * v11_2[0] \
+                                                        + 1.0 / 12.0 * (djlen * tau[j][0] + dilen[j] * tauj[0] - 2.0 * om1[0])));
+
+                                            double tempVelNewB = -gmlin * (i01[0] * tau[j][0] + i01[1] * tau[j][1]);
+                                            val[j] -= tempVelNewB;
+
+                                            double tempVelNewC = -gm * (i10[0] * tau[j][0] + i10[1] * tau[j][1]);
+                                            double tempVelNewD = -gmlin * (i11[0] * tau[j][0] + i11[1] * tau[j][1]);
+
+                                            valLin[j] -= (tempVelNewC + tempVelNewD);
+                                        }
+                                    }//dr != 0
+
+                                }//objectType == object_T::panel
+                            }
+                        }
+                    }//while (pd < 2)
+
+                    // Оба потомка обработаны -> снимаем узел со стека
+                    --depth;
+                }//обход вляющего дерева
+
+                //Перенос и интегрирование локального разложения
+                for (int j = 0; j < nPnl; ++j)
+                {
+                    const int idx = panelIdx[j];
+                    if (hasFar) //Если дальних вихрей нет, перенос и интегрирование не выполняем
+                    {
+                        //Перенос локального разложения в середину панели
+                        if (!isCntrLeaf)
+                        {
+                            const double2 h = cntrTree.object[idx] - p;
+                            double2 hp{ 1.0, 0.0 };
+                            hPow[0] = hp;
+                            for (int s = 1; s < order; ++s)
+                            {
+                                hp = multz(hp, h);
+                                hPow[s] = ifac[s + 1] * hp;
+                            }
+                            //Eloc - Коэффициенты локального разложения относительно середины панели
+                            for (int q = 0; q < order; ++q)
+                            {
+                                Eloc[q] = Ek[q];
+
+                                for (int s = q + 1; s < order; ++s)
+                                    Eloc[q] += multzA(Ek[s], hPow[s - q]);
+                            }
+                        }
+
+                        const auto& E = isCntrLeaf ? Ek : Eloc; //Если контрольный кластер состоит из одной панели, интегрируем Ek, иначе - Eloc
+
+                        //Интегрирование локального разложения по панели
+                        double2 v = E[0];
+                        double2 vL{ 0.0, 0.0 };
+                        const double2 halfPan = 0.5 * rPan[j];
+                        double2 panPow = halfPan;
+
+                        for (int q = 1; q < order; ++q)
+                        {
+                            if (!(q & 1)) //T0
+                                v += intWeight[q] * multzA(E[q], panPow);
+                            else if (linScheme) //T1
+                                vL += intWeight[q] * multzA(E[q], panPow);
+
+                            if (q < order - 1)
+                                panPow = multz(panPow, halfPan);
+                        }
+
+                        //Добавление влияния дальней зоны
+                        val[j] += -v[1] * rPan[j][0] + v[0] * rPan[j][1];
+
+                        if (linScheme)
+                            valLin[j] += -vL[1] * rPan[j][0] + vL[0] * rPan[j][1];
+                    }//if (hasFar) 
+
+                    const double cf = IDPI * idlen[j];
+
+                    rhs[idx] = cf * val[j];
+
+                    if (linScheme)
+                        rhsLin[idx] = cf * valLin[j];
+                }//цикл по панелям внутри контр.кластера
+
+            }//цикл по контрольным кластерам
+        }//parallel
+
+        float t2 = (float)omp_get_wtime();
+        return (t2 - t1);
+    }//DownwardTraversalVorticesToPanels(...)
+
+
+    float CpuTreeInfo::DownwardTraversalPanelsToPoints(CpuTreeInfo& cntrTree, std::vector<Point2D>& vel, double theta, int order) const
+    {
+        const double t1 = omp_get_wtime();
+        using double4 = Point4D;
+        using double2 = Point2D;
+        using int2 = std::pair<int, int>;
+
+        const int nbodies = (int)object.size(); //Количество панелей 
+        const int npoints = (int)cntrTree.object.size(); //Количество точек наблюдения
+        const bool vrt = (treeType == tree_T::vortex);
+        const bool scheme = (schemeType == scheme_T::linScheme);
+        const double2 zero{ 0.0, 0.0 };
+
+        vel.assign(npoints, zero);
+        if (nbodies == 0 || npoints == 0)
+            return 0.0f;
+
+        const int nnodes = 2 * nbodies - 1;
+        const double theta2 = theta * theta;
+        const int maxDepth = 32;
+        const int nControlCells = (npoints == 1) ? 1 : (int)cntrTree.indexControlCells.size();
+
+        //Вспомогательный массив коэффициентов
+        std::array<std::array<double, orderAlignment>, orderAlignment> coef;
+
+        for (int q = 0; q < order; ++q)
+            for (int s = 0; s <= q; ++s)
+                coef[q][s] = ((s & 1) ? -1.0 : 1.0) * ifac[q - s + 1];
+
+
+#pragma omp parallel
+        {
+            int posStack[maxDepth], nodeStack[maxDepth];
+            std::array<double2, orderAlignment> Ek; //Коэффициенты локального разложения
+            //Локальные массивы характеристик точек в контр.кластере
+            std::vector<int> pointIdx;
+            std::vector<double2> vParticles;
+
+#pragma omp for schedule(dynamic,1)
+            for (int indexK = 0; indexK < nControlCells; ++indexK)
+            {
+                const int k = cntrTree.indexControlCells[indexK];
+                const bool isCntrLeaf = (k >= npoints);
+                int first, last; //индексы первого и последнего вихря в контр.кластере
+                double2 p; //Центр контрольного кластера или положение вихря
+                double sumSide2Contr; //квадрат габаритов ААВВ контр.кластера
+                
+                if (isCntrLeaf) //В контрольном кластере ровно одна точка
+                {
+                    first = last = k - npoints;
+                    p = cntrTree.object[cntrTree.mortonCodesIdx[first]];
+                    sumSide2Contr = (cntrTree.objectType == object_T::point4) ? sqr(cntrTree.sigma[cntrTree.mortonCodesIdx[first]]) : 0.0;
+                }
+                else
+                {
+                    p = cntrTree.center[k];
+                    const double4& gab = cntrTree.lowerupper[k];
+                    sumSide2Contr = sqr(gab[2] - gab[0] + gab[3] - gab[1]);
+                    first = (k == 0) ? 0 : cntrTree.range[k].first;
+                    last = (k == 0) ? (npoints - 1) : cntrTree.range[k].second;
+                }
+                const int nCntr = last - first + 1; //Количество точек в контр.кластере
+                pointIdx.resize(nCntr);
+                vParticles.assign(nCntr, zero);
+                std::fill(Ek.begin(), Ek.begin() + order, zero);
+
+                for (int j = 0; j < nCntr; ++j)
+                    pointIdx[j] = cntrTree.mortonCodesIdx[first + j];
+
+                bool hasFar = false; //если все панели оказались в ближней зоне
+
+                //Обход влияющего дерева
+                int depth = 0;
+                posStack[0] = 0;
+                nodeStack[0] = nnodes - 1;
+
+                while (depth >= 0)
+                {
+                    int pd = posStack[depth];
+                    int nd = nodeStack[depth];
+                    int2 chBoth = child[indexSort[(nnodes - 1) - nd]];
+
+                    while (pd < 2)
+                    {
+                        const int chd = (pd == 0) ? chBoth.first : chBoth.second;
+
+                        ++pd;
+                        posStack[depth] = pd;
+
+                        const bool isPanel = (chd >= nbodies);
+
+                        int n;
+                        int srtT = -1;
+                        double2 ps;
+                        double sumSide2 = 0.0;
+
+                        //Характеристики влияющего кластера
+                        if (isPanel)
+                        {
+                            n = chd - nbodies;
+
+                            const int panelIndex = mortonCodesIdx[n];
+
+                            ps = object[panelIndex];
+
+                            const double4& pnl = gabForLeaves[panelIndex];
+
+                            sumSide2 = sqr(fabs(pnl[2] - pnl[0]) + fabs(pnl[3] - pnl[1]));
+                        }
+                        else
+                        {
+                            srtT = indexSortT[chd];
+                            n = (nnodes - 1) - srtT;
+
+                            ps = center[chd];
+
+                            const double4& gab = lowerupper[chd];
+                            sumSide2 = sqr(gab[2] - gab[0] + gab[3] - gab[1]);
+                        }
+
+                        const double2 dr = p - ps;
+                        const double r2 = dr.length2();
+
+                        if (sumSide2 + sumSide2Contr < theta2 * r2) //Влияние дальнего кластера панелей
+                        {
+                            hasFar = true;
+
+                            const double2 cftr = (1.0 / r2) * dr;
+                            double2 thetaLoc = cftr;
+
+                            const double2* mom;
+                            if (isPanel)//Влияние одиночной дальней панели
+                                mom = panelMoms.data() + mortonCodesIdx[n] * orderAlignment;
+                            else //Влияние дальнего кластера панелей
+                                mom = moms.data() + srtT * orderAlignment;
+
+                            if (isCntrLeaf) //Влияние на одну точку
+                            {
+                                for (int q = 0; q < order; ++q)
+                                {
+                                    Ek[0] += multzA(thetaLoc, mom[q]);
+
+                                    if (q < order - 1)
+                                        thetaLoc = multz(thetaLoc, cftr);
+                                }
+                            }
+                            else  //Локальное разложение в центре контр.кластера
+                            {
+                                for (int q = 0; q < order; ++q)
+                                {
+                                    for (int s = q; s >= 0; --s)
+                                        Ek[s] += coef[q][s] * multzA(thetaLoc, mom[q - s]);
+
+                                    if (q < order - 1)
+                                        thetaLoc = (q + 1.0) * multz(thetaLoc, cftr);
+                                }
+                            }
+                        } //if(far)
+                        else if (!isPanel) //спуск по дереву
+                        {
+                            if (depth + 1 < maxDepth)
+                            {
+                                if (pd == 1)
+                                {
+                                    posStack[depth] = 1;
+                                    nodeStack[depth] = nd;
+
+                                    ++depth;
+                                }
+
+                                nd = n;
+                                pd = 0;
+
+                                chBoth = child[indexSort[(nnodes - 1) - nd]];
+                            }
+                        }
+                        else //Близкая панель - точное влияние
+                        {
+                            const int panelIndex = mortonCodesIdx[n];
+
+                            const double4& pnl = gabForLeaves[panelIndex];
+
+                            const double idlen = 1.0 / panelLength[panelIndex];
+
+                            const double2 tau = idlen * double2{ pnl[2] - pnl[0], pnl[3] - pnl[1] };
+
+                            //Интенсивности слоев
+                            const double gm = idlen * (vrt ? freeVortex[panelIndex] + attachedVortex[panelIndex] : attachedSource[panelIndex]);
+
+                            double gmLin = 0.0;
+
+                            if (scheme)
+                                gmLin = idlen * (vrt ? freeVortexLin[panelIndex] + attachedVortexLin[panelIndex] : attachedSourceLin[panelIndex]);
+
+                            //Вычисление влияния панели на точки контр.кластера
+                            for (int j = 0; j < nCntr; ++j)
+                            {
+                                const int idx = pointIdx[j];
+
+                                const double2& r = cntrTree.object[idx];
+
+                                const double2 ss{ r[0] - pnl[0], r[1] - pnl[1] };
+                                const double2 pp{ r[0] - pnl[2], r[1] - pnl[3] };
+
+                                const double alpha = atan2(pp[0] * ss[1] - pp[1] * ss[0], pp[0] * ss[0] + pp[1] * ss[1]);
+                                const double lambda = ((ss.length2() > 1e-16) && (pp.length2() > 1e-16)) ? 0.5 * log(ss.length2() / pp.length2()) : 0.0;
+
+                                //Константная составляющая
+                                const double2 skos0{ alpha * tau[1] + lambda * tau[0], -alpha * tau[0] + lambda * tau[1] };
+
+                                vParticles[j] += gm * skos0;
+
+                                //Линейная составляющая
+                                if (scheme && gmLin != 0.0)
+                                {
+                                    const double2 dz = r - ps;
+
+                                    const double dTau = dz[0] * tau[0] + dz[1] * tau[1];
+                                    const double dNorm = dz[1] * tau[0] - dz[0] * tau[1];
+
+                                    const double2 u1 = idlen * double2{ dTau * tau[0] + dNorm * tau[1],dTau * tau[1] - dNorm * tau[0] };
+
+                                    const double2 skos1{ alpha * u1[1] + lambda * u1[0] - tau[0], -alpha * u1[0] + lambda * u1[1] - tau[1] };
+
+                                    vParticles[j] += gmLin * skos1;
+                                }
+                            }
+                        }
+                    }//while (pd < 2)
+
+                    //Оба потомка обработаны - снимаем узел со стека
+                    --depth;
+                }//обход вляющего дерева
+
+                //Вычисление локального разложения в контрольных точках
+                for (int j = 0; j < nCntr; ++j)
+                {
+                    const int idx = pointIdx[j];
+
+                    double2 v = vParticles[j];
+
+                    if (hasFar)
+                    {
+                        v += Ek[0];
+
+                        if (!isCntrLeaf)
+                        {
+                            const double2 dz = cntrTree.object[idx] - p;
+                            double2 dzPow = dz;
+
+                            for (int q = 1; q < order; ++q)
+                            {
+                                v += ifac[q + 1] * multzA(Ek[q], dzPow);
+
+                                if (q < order - 1)
+                                    dzPow = multz(dzPow, dz);
+                            }
+                        }
+                    }
+
+                    if (vrt)
+                        vel[idx] = IDPI * v.kcross();
+                    else
+                        vel[idx] = IDPI * v;
+
+                }
+            }//цикл по контрольным кластерам
+        }//parallel
+        double t2 = omp_get_wtime();
+        return (float)(t2 - t1);
+    }//DownwardTraversalPanelsToPoints(...)
 
   void CpuTreeInfo::SaveTreeTopology(const std::string& fileName)
   {

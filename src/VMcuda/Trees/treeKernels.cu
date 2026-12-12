@@ -2441,6 +2441,10 @@ namespace BHcu
                             expr = gm * exp(-r2sq / rdi);
                             i1 += expr;
                             i2 += expr / r2sq * dr;
+
+                            //if (indexInParticles == 0)
+                            //    printf("from: %d, contrib: %f (g = %f, dr = %f, rdi = %f)\n", MmortonCodesIdxd[n], expr, gm, r2sq, rdi);
+
                         }
                     }
                     else

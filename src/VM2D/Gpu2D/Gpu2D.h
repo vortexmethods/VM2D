@@ -48,6 +48,11 @@
 #include "Gpudefs.h"
 
 #include "cudaTreeInfo.h" 
+
+#if defined(__CUDACC__) || defined(USE_CUDA)
+#include "CloseNeighbors.cuh"
+#endif
+
 //#include "Gmres2D.h" 
 
 namespace VM2D
@@ -197,7 +202,9 @@ namespace VM2D
 		double** dev_ptr_ptr_i0;
 		float** dev_ptr_ptr_i0f;
 		double** dev_ptr_ptr_i1;
+		float** dev_ptr_ptr_i1f;
 		double** dev_ptr_ptr_i2;
+		float** dev_ptr_ptr_i2f;
 		double** dev_ptr_ptr_i3;
 		float** dev_ptr_ptr_i3f;
 
@@ -252,9 +259,7 @@ namespace VM2D
 		std::unique_ptr<BHcu::CudaTreeInfo> cntrTreePoint;    //точки Point2, для которых ищутся ближайшие панели 
 		std::unique_ptr<BHcu::CudaTreeInfo> cntrTreeSegment;  //отрезки 2 х Point2, для которых контролируются пересечения с профилем 
 
-
-		/// Указатель на итерационный солвер
-		std::unique_ptr<GmresSolver> Gmres;
+		nbr::NeighborSearchGPU gpuNeibSearcher;
 
 		void AllocateSolution(double*& dev_sol, size_t n); 
 		void SetSolution(double* sol, double* dev_sol, size_t n);
@@ -326,7 +331,7 @@ namespace VM2D
 }//namespace VM2D
 
 
-/*
+#if defined(USE_CUDA)	
 namespace VM2D 
 {
 	template <class T>
@@ -377,9 +382,9 @@ namespace VM2D
 			// print message and allocate memory with global new
 			//std::cerr << "allocate " << num << " element(s)" 	<< " of size " << sizeof(T) << std::endl;
 			
-			pointer ret = (pointer)(::operator new(num * sizeof(T)));
+			//pointer ret = (pointer)(::operator new(num * sizeof(T)));
 
-			//pointer ret;
+			pointer ret;
 			//cudaHostAlloc((void**)&ret, num * sizeof(T), cudaHostAllocDefault);
 			cuAlloc((void**)&ret, num * sizeof(T));
 
@@ -445,5 +450,7 @@ namespace VM2D
 	//}	
 
 }
-*/
+#endif
+
+//*/
 #endif

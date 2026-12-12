@@ -49,6 +49,7 @@
 #include "Gmres2D.h"
 
 #include "cpuNeighborTree.h"
+#include "CloseNeighbors.cuh"
 
 
 // Fast Multipole Method
@@ -60,27 +61,84 @@
 
 using namespace VM2D;
 
+
 //Вычисление диффузионных скоростей вихрей и виртуальных вихрей в вихревом следе
 void Velocity::CalcDiffVeloI1I2()
 {	
+	//VMlib::vmTimer T12_1, T12_2, T12_3, T12_4;
+	
 	// !!! пелена на пелену
-#if (defined(__CUDACC__) || defined(USE_CUDA)) && (defined(CU_I1I2))	
+#if (defined(__CUDACC__) || defined(USE_CUDA)) && (defined(CU_I1I2))		
 	if (W.getPassport().numericalSchemes.velocityComputation.second == 0)
-		GPUCalcDiffVeloI1I2ToSetOfPointsFromWake(W.getWake(), wakeVortexesParams.epsastWake, W.getWake(), wakeVortexesParams.I1, wakeVortexesParams.I2);		
+		GPUCalcDiffVeloI1I2ToSetOfPointsFromWake(W.getWake(), wakeVortexesParams.epsastWake, W.getWake(), wakeVortexesParams.I1, wakeVortexesParams.I2);
 	else
-		GPUDiffVeloFAST(wakeVortexesParams.epsastWake, wakeVortexesParams.I1, wakeVortexesParams.I2);		
+	{
+		Point2D wakeRMin, wakeRMax;
+		cudaMemcpy(&wakeRMin, W.getCuda().inflTreeWake->minrD, 2 * sizeof(double), cudaMemcpyDeviceToHost);
+		cudaMemcpy(&wakeRMax, W.getCuda().inflTreeWake->maxrD, 2 * sizeof(double), cudaMemcpyDeviceToHost);
+
+		nbr::Domain domExist{ wakeRMin[0], wakeRMin[1], wakeRMax[0], wakeRMax[1] };
+
+		W.getNonConstCuda().gpuNeibSearcher.setDomain(domExist);
+
+		//gpu.setWalls(walls);
+
+		/*
+		nbr::Params p;
+		p.criterion = nbr::Criterion::OwnRadius;
+		p.output = nbr::Output::StartCount;
+		p.useWalls = false;
+		nbr::NeighborView v;
+		//gpu.run(dP, n, p);  // прогрев и выделение памяти
+		//cudaDeviceSynchronize();
+		T12_1.start();
+		v = W.getNonConstCuda().gpuNeibSearcher.run((const nbr::Particle*)W.getWake().devVtxPtr, W.getWake().devRadPtr, 6.0, (int)W.getWake().vtx.size(), p);
+		T12_1.stop();
+		//cudaDeviceSynchronize();
+
+		T12_2.start();
+		GPUCalcDiffVeloI1I2ToSetOfPointsFromWakeNBRfloat(W.getWake(), wakeVortexesParams.epsastWake, W.getWake(), wakeVortexesParams.I1, wakeVortexesParams.I2, (int*)v.start, (int*)v.count, (int*)v.idx);
+		T12_2.stop();
+		//GPUDiffVeloFAST(wakeVortexesParams.epsastWake, wakeVortexesParams.I1, wakeVortexesParams.I2);
+		//*/
+
+		//*
+		nbr::Params p;
+		p.criterion = nbr::Criterion::OwnRadius;
+		p.output = nbr::Output::Density;
+		p.useWalls = false;
+		nbr::NeighborView v;
+		//gpu.run(dP, n, p);  // прогрев и выделение памяти
+		//cudaDeviceSynchronize();
+		//T12_1.start();
+		v = W.getNonConstCuda().gpuNeibSearcher.run((const nbr::Particle*)W.getWake().devVtxPtr, W.getWake().devRadPtr, 6.0, (int)W.getWake().vtx.size(), p);
+		//T12_1.stop();
+		
+		//T12_2.start();
+		GPUCalcDiffVeloI1I2ToSetOfPointsFromWakeNBRfloatJustRead(W.getWake(), wakeVortexesParams.epsastWake, W.getWake(), wakeVortexesParams.I1, wakeVortexesParams.I2, (float*)v.i1, (float2*)v.i2);	
+		//T12_2.stop();
+		//*/
+	}
 #else
 
 	//CalcDiffVeloI1I2ToWakeFromWake(W.getWake(), wakeVortexesParams.epsastWake, W.getWake(), wakeVortexesParams.I1, wakeVortexesParams.I2);	
     //
     // KFU
+	//T12_1.start();
 	if (W.getPassport().numericalSchemes.velocityComputation.second == 0)
 		CalcDiffVeloI1I2ToWakeFromWake(W.getWake(), wakeVortexesParams.epsastWake, W.getWake(), wakeVortexesParams.I1, wakeVortexesParams.I2);	
 	else
 		CalcDiffVeloI1I2ToWakeFromWakeFast(W.getWake(), wakeVortexesParams.epsastWake, wakeVortexesParams.I1, wakeVortexesParams.I2);
+	//T12_1.stop();
 #endif
 
-	 
+
+	//double maxD1 = 0.0;
+	//for (int s = 0; s < I1new.size(); ++s)
+	//	maxD1 = std::max(maxD1, fabs(I1new[s] - wakeVortexesParams.I1[s]));
+	//std::cout << "maxD1 = " << maxD1 << std::endl;
+
+	//T12_3.start();
 	for (size_t bou = 0; bou < W.getNumberOfBoundary(); ++bou)
 	{
 		//не нужно, т.к. сделано выше перед началом вычисления скоростей
@@ -94,10 +152,12 @@ void Velocity::CalcDiffVeloI1I2()
 		CalcDiffVeloI1I2ToWakeFromSheets(W.getWake(), wakeVortexesParams.epsastWake, W.getBoundary(bou), wakeVortexesParams.I1, wakeVortexesParams.I2);
 #endif			
 	} //for bou
-	
+	//T12_3.stop();
+
 	Point2D I2;
 	double I1;
 	
+	//T12_4.start();
 #pragma omp parallel for private(I1, I2)
 	for (int vt = 0; vt < (int)wakeVortexesParams.diffVelo.size(); ++vt)
 	{
@@ -113,11 +173,14 @@ void Velocity::CalcDiffVeloI1I2()
 			wakeVortexesParams.diffVelo[vt] = I2 * (1.0 / (I1 * std::max(wakeVortexesParams.epsastWake[vt], W.getPassport().wakeDiscretizationProperties.getMinEpsAst())));
 #endif
 	}	
+	//T12_4.stop();
 
 #ifdef SIGMA_MODEL
-	CalcDeltaGammaSigmaModel();
-	//CalcDeltaGammaSigmaModelFast();
+	//CalcDeltaGammaSigmaModel();
+	CalcDeltaGammaSigmaModelFast();
 #endif
+
+	//std::cout << "Diff12: " << T12_1.duration() << " " << T12_2.duration() << " " << T12_3.duration() << " " << T12_4.duration() << "\n";
 }//CalcDiffVeloI1I2()
 
 
@@ -222,7 +285,7 @@ void Velocity::CalcDiffVelo()
 			for (size_t i = 0; i < W.getAirfoil(afl).viscousStress.size(); ++i)
 				W.getNonConstAirfoil(afl).viscousStress[i] *= W.getPassport().physicalProperties.nu;
 
-		SaveVisStress();
+		//SaveVisStress();
 		//D4.stop();
 
 		//D5.start();
@@ -286,9 +349,9 @@ void Velocity::CalcDiffVeloI1I2ToSetOfPointsFromWake(const WakeDataBase& pointsD
 #pragma warning (pop)
 
 #ifdef SIGMA_MODEL
-#pragma omp parallel for default(none) shared(selfI1, selfI2, domainRadius, vorticesDb, pointsDb, minEps) private(Rij, rij, expr, diffRadius, domRad, left, right, posJx)
+#pragma omp parallel for default(none) shared(selfI1, selfI2, domainRadius, vorticesDb, pointsDb, minEps, magicConst) private(Rij, rij, expr, diffRadius, domRad, left, right, posJx)
 #else
-#pragma omp parallel for default(none) shared(selfI1, selfI2, domainRadius, vorticesDb, pointsDb) private(Rij, rij, expr, diffRadius, domRad, left, right, posJx)
+#pragma omp parallel for default(none) shared(selfI1, selfI2, domainRadius, vorticesDb, pointsDb, magicConst) private(Rij, rij, expr, diffRadius, domRad, left, right, posJx)
 #endif
 	for (int i = 0; i < pointsDb.vtx.size(); ++i)
 	{
@@ -498,6 +561,38 @@ void Velocity::CalcDiffVeloI1I2ToWakeFromWakeFast(const WakeDataBase& wakeDb, co
 	}
 }//CalcDiffVeloI1I2ToWakeFromWakeFast(...)
 
+
+void Velocity::CPUCalcConvVeloToSetOfPointsFromSheets(CpuTreeInfo& cntrTree, std::vector<Point2D>& velo) const
+{
+	const int npoints = (int)cntrTree.object.size();
+
+	if (npoints == 0 || W.getNumberOfAirfoil() == 0)
+		return;
+
+	const int order = W.getPassport().numericalSchemes.nbodyMultipoleOrder;
+	const double theta = W.getPassport().numericalSchemes.nbodyTheta;
+
+	std::vector<Point2D> tempVelo(npoints, { 0.0, 0.0 });
+
+	//Влияние вихревых слоев
+	W.getInflTreePnlVortex().DownwardTraversalPanelsToPoints(cntrTree, tempVelo, theta, order);
+
+#pragma omp parallel for
+	for (int i = 0; i < npoints; ++i)
+		velo[i] += tempVelo[i];
+
+	tempVelo.assign(npoints, { 0.0, 0.0 });
+
+	//Влияние присоединенного слоя источников
+	if (W.isAnyMovableOrDeformable())
+	{
+		W.getInflTreePnlSource().DownwardTraversalPanelsToPoints(cntrTree, tempVelo, theta, order);
+
+#pragma omp parallel for
+		for (int i = 0; i < npoints; ++i)
+			velo[i] += tempVelo[i];
+	}
+}
 
 
 //KFU
@@ -816,7 +911,7 @@ void Velocity::CalcDiffVeloI1I2ToSetOfPointsFromSheets(const WakeDataBase& point
 
 #if defined (USE_CUDA)
 //Вычисление числителей и знаменателей диффузионных скоростей в заданном наборе точек
-void Velocity::GPUCalcDiffVeloI1I2ToSetOfPointsFromWake(const WakeDataBase& pointsDb, const std::vector<double>& domainRadius, const WakeDataBase& vorticesDb, std::vector<double>& I1, std::vector<Point2D>& I2, bool useMesh)
+void Velocity::GPUCalcDiffVeloI1I2ToSetOfPointsFromWake(const WakeDataBase& pointsDb, const std::vector<double>& domainRadius, const WakeDataBase& vorticesDb, std::vector<double>& I1, std::vector<Point2D>& I2)
 {
 	if ( (&pointsDb == &W.getWake()) || (&pointsDb == &W.getBoundary(0).virtualWake) )
 	{
@@ -843,11 +938,7 @@ void Velocity::GPUCalcDiffVeloI1I2ToSetOfPointsFromWake(const WakeDataBase& poin
 
 		if ((nvt > 0) && (npt > 0))
 		{
-			//СЕТКА
-			if (!useMesh)
-				cuCalculateDiffVeloWake(npt, dev_ptr_pt, nvt, dev_ptr_vt, dev_ptr_i1, dev_ptr_i2, dev_ptr_dr, minRad);
-			else
-				cuCalculateDiffVeloWakeMesh(npt, dev_ptr_pt, nvt, dev_ptr_vt, W.getWake().devMeshPtr, W.getPassport().wakeDiscretizationProperties.epscol, dev_ptr_i1, dev_ptr_i2, dev_ptr_dr);
+			cuCalculateDiffVeloWake(npt, dev_ptr_pt, nvt, dev_ptr_vt, dev_ptr_i1, dev_ptr_i2, dev_ptr_dr, minRad);
 
 			W.getCuda().CopyMemFromDev<double, 2>(npt, dev_ptr_i2, (double*)newI2.data(), 10);
 			W.getCuda().CopyMemFromDev<double, 1>(npt, dev_ptr_i1, newI1.data(), 11);
@@ -881,8 +972,138 @@ void Velocity::GPUCalcDiffVeloI1I2ToSetOfPointsFromWake(const WakeDataBase& poin
 }//GPUCalcDiffVeloI1I2ToSetOfPointsFromWake(...)
 
 
+
+void Velocity::GPUCalcDiffVeloI1I2ToSetOfPointsFromWakeNBRfloat(const WakeDataBase& pointsDb, const std::vector<double>& domainRadius, const WakeDataBase& vorticesDb, std::vector<double>& I1, std::vector<Point2D>& I2, int* start, int* count, int *idx)
+{
+	if ((&pointsDb == &W.getWake()) || (&pointsDb == &W.getBoundary(0).virtualWake))
+	{
+		size_t npt = pointsDb.vtx.size();
+
+		if ((W.getNumberOfBoundary() > 0) && (&pointsDb == &W.getBoundary(0).virtualWake))
+		{
+			for (size_t q = 1; q < W.getNumberOfBoundary(); ++q)
+				npt += W.getBoundary(q).virtualWake.vtx.size();
+		}
+
+		double*& dev_ptr_pt = pointsDb.devVtxPtr;
+		double*& dev_ptr_dr = pointsDb.devRadPtr;
+
+		const size_t nvt = vorticesDb.vtx.size();
+		double*& dev_ptr_vt = vorticesDb.devVtxPtr;
+
+		std::vector<Point2Df> newI2f(npt); // I2.size());
+		std::vector<float> newI1f(npt); // I1.size());
+
+		float*& dev_ptr_i1f = pointsDb.devI1fPtr;
+		float*& dev_ptr_i2f = pointsDb.devI2fPtr;
+
+		double minRad = W.getPassport().wakeDiscretizationProperties.getMinEpsAst();
+
+		if ((nvt > 0) && (npt > 0))
+		{
+			cuCalculateDiffVeloWakeNBR(npt, dev_ptr_pt, nvt, dev_ptr_vt, dev_ptr_i1f, dev_ptr_i2f, dev_ptr_dr, minRad, start, count, idx);
+
+			W.getCuda().CopyMemFromDev<float, 2>(npt, dev_ptr_i2f, (float*)newI2f.data(), 10);
+			W.getCuda().CopyMemFromDev<float, 1>(npt, dev_ptr_i1f, newI1f.data(), 11);
+
+			if (&pointsDb == &W.getWake())
+			{
+				for (size_t q = 0; q < I2.size(); ++q)
+				{
+					I1[q] += newI1f[q];
+					I2[q] += newI2f[q];
+				}
+			}
+
+			if ((W.getNumberOfBoundary() > 0) && (&pointsDb == &W.getBoundary(0).virtualWake))
+			{
+				size_t curGlobPnl = 0;
+
+				for (size_t s = 0; s < W.getNumberOfAirfoil(); ++s) //W.getNumberOfAirfoil()
+				{
+					size_t nv = W.getBoundary(s).virtualWake.vtx.size();
+					for (size_t q = 0; q < nv; ++q)
+					{
+						W.getNonConstVelocity().virtualVortexesParams[s].I1[q] += newI1f[curGlobPnl + q];
+						W.getNonConstVelocity().virtualVortexesParams[s].I2[q] += newI2f[curGlobPnl + q];
+					}
+					curGlobPnl += nv;
+				}
+			}
+		}
+	}
+}//GPUCalcDiffVeloI1I2ToSetOfPointsFromWakeNBR(...)
+
+void Velocity::GPUCalcDiffVeloI1I2ToSetOfPointsFromWakeNBRfloatJustRead(const WakeDataBase& pointsDb, const std::vector<double>& domainRadius, const WakeDataBase& vorticesDb, std::vector<double>& I1, std::vector<Point2D>& I2, float* i1, float2* i2)
+{
+	if ((&pointsDb == &W.getWake()) || (&pointsDb == &W.getBoundary(0).virtualWake))
+	{
+		size_t npt = pointsDb.vtx.size();
+
+		if ((W.getNumberOfBoundary() > 0) && (&pointsDb == &W.getBoundary(0).virtualWake))
+		{
+			for (size_t q = 1; q < W.getNumberOfBoundary(); ++q)
+				npt += W.getBoundary(q).virtualWake.vtx.size();
+		}
+
+		double*& dev_ptr_pt = pointsDb.devVtxPtr;
+		double*& dev_ptr_dr = pointsDb.devRadPtr;
+
+		const size_t nvt = vorticesDb.vtx.size();
+		double*& dev_ptr_vt = vorticesDb.devVtxPtr;
+
+		std::vector<Point2Df> newI2f(npt); // I2.size());
+		std::vector<float> newI1f(npt); // I1.size());
+
+		float*& dev_ptr_i1f = pointsDb.devI1fPtr;
+		float*& dev_ptr_i2f = pointsDb.devI2fPtr;
+
+		double minRad = W.getPassport().wakeDiscretizationProperties.getMinEpsAst();
+
+		if ((nvt > 0) && (npt > 0))
+		{
+			//cuCalculateDiffVeloWakeNBR(npt, dev_ptr_pt, nvt, dev_ptr_vt, dev_ptr_i1f, dev_ptr_i2f, dev_ptr_dr, minRad, start, count, idx);
+
+			cudaMemcpy(dev_ptr_i1f, i1, npt * sizeof(float), cudaMemcpyDeviceToDevice);
+			cudaMemcpy(dev_ptr_i2f, i2, npt * sizeof(float2), cudaMemcpyDeviceToDevice);
+
+			W.getCuda().CopyMemFromDev<float, 2>(npt, dev_ptr_i2f, (float*)newI2f.data(), 10);
+			W.getCuda().CopyMemFromDev<float, 1>(npt, dev_ptr_i1f, newI1f.data(), 11);
+
+			if (&pointsDb == &W.getWake())
+			{
+				for (size_t q = 0; q < I2.size(); ++q)
+				{
+					I1[q] += newI1f[q];
+					I2[q] += newI2f[q];
+				}
+			}
+
+			if ((W.getNumberOfBoundary() > 0) && (&pointsDb == &W.getBoundary(0).virtualWake))
+			{
+				size_t curGlobPnl = 0;
+
+				for (size_t s = 0; s < W.getNumberOfAirfoil(); ++s) //W.getNumberOfAirfoil()
+				{
+					size_t nv = W.getBoundary(s).virtualWake.vtx.size();
+					for (size_t q = 0; q < nv; ++q)
+					{
+						W.getNonConstVelocity().virtualVortexesParams[s].I1[q] += newI1f[curGlobPnl + q];
+						W.getNonConstVelocity().virtualVortexesParams[s].I2[q] += newI2f[curGlobPnl + q];
+					}
+					curGlobPnl += nv;
+				}
+			}
+		}
+	}
+}//GPUCalcDiffVeloI1I2ToSetOfPointsFromWakeNBR(...)
+
+
+
+
+
 //Вычисление числителей и знаменателей диффузионных скоростей в заданном наборе точек
-void Velocity::GPUCalcDiffVeloI1I2ToSetOfPointsFromSheets(const WakeDataBase& pointsDb, const std::vector<double>& domainRadius, const Boundary& bou, std::vector<double>& I1, std::vector<Point2D>& I2, bool useMesh)
+void Velocity::GPUCalcDiffVeloI1I2ToSetOfPointsFromSheets(const WakeDataBase& pointsDb, const std::vector<double>& domainRadius, const Boundary& bou, std::vector<double>& I1, std::vector<Point2D>& I2)
 {
 	if ((&pointsDb == &W.getWake()) || (&pointsDb == &W.getBoundary(0).virtualWake))
 	{	
@@ -915,11 +1136,7 @@ void Velocity::GPUCalcDiffVeloI1I2ToSetOfPointsFromSheets(const WakeDataBase& po
 
 			if ((npnl > 0) && (npt > 0))
 			{
-				/// \todo Реализовать версию с сеткой
-				//if (!useMesh)
 				cuCalculateDiffVeloWakeFromPanels(npt, dev_ptr_pt, npnl, dev_ptr_r, dev_ptr_freeVortexSheet, dev_ptr_freeVortexSheetLin, dev_ptr_i1, dev_ptr_i2, dev_ptr_dr, minRad);
-				//else
-				//	cuCalculateDiffVeloWakeMesh(npt, dev_ptr_pt, nvt, dev_ptr_vt, W.getWake().devMeshPtr, W.getPassport().wakeDiscretizationProperties.epscol, dev_ptr_i1, dev_ptr_i2, dev_ptr_dr);
 
 				W.getCuda().CopyMemFromDev<double, 2>(npt, dev_ptr_i2, (double*)newI2.data(), 12);
 				W.getCuda().CopyMemFromDev<double, 1>(npt, dev_ptr_i1, newI1.data(), 13);
@@ -1395,7 +1612,7 @@ void Velocity::FillRhs(Eigen::VectorXd& rhsReord) const
 
 		lastRhs[bou] = 0.0;
 
-#pragma omp parallel for
+//#pragma omp parallel for //НЕЛЬЗЯ!!!
 		for (int q = 0; q < (int)afl.gammaThrough.size(); ++q)
 			lastRhs[bou] += afl.gammaThrough[q];
 
@@ -1603,6 +1820,20 @@ void Velocity::CalcConvVelo()
 		//Вызов виртуальной функции	
 		//Tmr2.start();
 		CalcConvVeloToSetOfPointsFromWake(W.getWake(), wakeVortexesParams.convVelo, wakeVortexesParams.epsastWake, true, true);
+		
+		/*
+		int cntSmallEpsAst = 0;
+
+		for (size_t i = 0; i < wakeVortexesParams.epsastWake.size(); ++i)
+			if (wakeVortexesParams.epsastWake[i] < 1.e-7)
+			{
+				wakeVortexesParams.epsastWake[i] = 0.1 * W.getPassport().wakeDiscretizationProperties.epscol;
+				++cntSmallEpsAst;
+			}
+		if (cntSmallEpsAst)
+			W.getInfo('t') << "cntSmallEpsAst = " << cntSmallEpsAst << "\n";
+		*/
+
 		//Tmr2.stop();
 
 		//std::string vname = VMlib::fileNameStep("VeloBH", 0, wakeVortexesParams.convVelo.size(), "txt");
@@ -1686,7 +1917,17 @@ void Velocity::CalcConvVelo()
 		//		
 
 #else
-		W.getBoundary(bou).CalcConvVelocityToSetOfPointsFromSheets(W.getWake(), wakeVortexesParams.convVelo);
+		switch (W.getPassport().numericalSchemes.velocityComputation.second)
+		{
+		case 0:
+			W.getBoundary(bou).CalcConvVelocityToSetOfPointsFromSheets(W.getWake(), wakeVortexesParams.convVelo);
+			break;
+
+		case 1:
+			if (bou == 0)
+				CPUCalcConvVeloToSetOfPointsFromSheets(W.getInflTreeWake(), wakeVortexesParams.convVelo);
+			break;
+		}
 #endif
 	}
 	//Tmr3.stop();
@@ -1780,6 +2021,10 @@ void Velocity::CalcVeloToWakeVP()
 
 	int addWSize = (int)W.getMeasureVP().getWakeVP().vtx.size();
 
+	if (addWSize == 0)
+		return;
+	
+	
 	velConvWake.resize(addWSize, { 0.0, 0.0 });
 
 	velConvBou.resize(W.getNumberOfBoundary());
@@ -1832,6 +2077,8 @@ void Velocity::CalcVeloToWakeVP()
 	case 1:
 		int order = W.getPassport().numericalSchemes.nbodyMultipoleOrder;
 		double theta = W.getPassport().numericalSchemes.nbodyTheta;
+		/// Как задавать размер ??? 
+		W.getCntrTreeVP().controlCellSize = 128;
 
 		W.getCntrTreeVP().Update(W.getMeasureVP().getWakeVP().vtx);
 		W.getCntrTreeVP().Build();
@@ -1841,39 +2088,51 @@ void Velocity::CalcVeloToWakeVP()
 #endif	
 
 	 
-	for (size_t i = 0; i < W.getNumberOfBoundary(); ++i)
+	
 #if (defined(__CUDACC__) || defined(USE_CUDA)) && (defined(CU_VP))			
-		switch (W.getPassport().numericalSchemes.velocityComputation.second)
-		{
-		case 0:
-			//T5.start();
-			W.getNonConstBoundary(i).GPUCalcConvVelocityToSetOfPointsFromSheets(W.getMeasureVP().getWakeVP(), velConvBou[i]);
+	switch (W.getPassport().numericalSchemes.velocityComputation.second)
+	{
+	case 0:
+		//T5.start();
+		W.getNonConstBoundary(0).GPUCalcConvVelocityToSetOfPointsFromSheets(W.getMeasureVP().getWakeVP(), velConvBou[0]);
 
-			for (int s = 0; s < addWSize; ++s)
-				velocityRef[s] += velConvWake[s];
+		for (int s = 0; s < addWSize; ++s)
+			velocityRef[s] += velConvWake[s];
 
-			for (size_t bou = 0; bou < velConvBou.size(); ++bou)
-				for (int j = 0; j < addWSize; ++j)
-					velocityRef[j] += velConvBou[bou][j];
-			//T5.stop();
-			break;
-		case 1:
-			if (i == 0)
-			{
-				//T6.start();
-				GPUCalcConvVelocityToSetOfPointsFromSheets(cntrTree, W.getMeasureVP().getWakeVP(), velocityRef);
-				//T6.stop();
-			}
-			break;
-		}
-#else
-		W.getNonConstBoundary(i).CalcConvVelocityToSetOfPointsFromSheets(W.getMeasureVP().getWakeVP(), velConvBou[i]);
-		for (int i = 0; i < addWSize; ++i)
-			velocityRef[i] += velConvWake[i];
 
 		for (size_t bou = 0; bou < velConvBou.size(); ++bou)
 			for (int j = 0; j < addWSize; ++j)
 				velocityRef[j] += velConvBou[bou][j];
+		//T5.stop();
+		break;
+	case 1:
+		//T6.start();
+		GPUCalcConvVelocityToSetOfPointsFromSheets(cntrTree, W.getMeasureVP().getWakeVP(), velocityRef);
+		//T6.stop();
+		break;
+	}
+#else
+		switch (W.getPassport().numericalSchemes.velocityComputation.second)
+		{
+		case 0:
+			for (int i = 0; i < (int)W.getNumberOfBoundary(); ++i)
+				W.getNonConstBoundary(i).CalcConvVelocityToSetOfPointsFromSheets(W.getMeasureVP().getWakeVP(), velConvBou[i]);
+			break;
+
+		case 1:			
+				CPUCalcConvVeloToSetOfPointsFromSheets(W.getCntrTreeVP(), velocityRef);
+			break;
+		}
+
+		//Добавление влияния вихревого следа
+		for (int i = 0; i < addWSize; ++i)
+			velocityRef[i] += velConvWake[i];
+
+		//Добавление влияния слоев при прямом расчете
+		if (W.getPassport().numericalSchemes.velocityComputation.second == 0)
+			for (size_t bou = 0; bou < velConvBou.size(); ++bou)
+				for (int j = 0; j < addWSize; ++j)
+					velocityRef[j] += velConvBou[bou][j];
 #endif
 
 		//std::cout << "calcV: " << T1.duration() << " " << T2.duration() << " " << T3.duration() << " " 

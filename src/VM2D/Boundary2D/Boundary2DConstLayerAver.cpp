@@ -327,7 +327,7 @@ void BoundaryConstLayerAver::CalcConvVelocityToSetOfPointsFromSheets(const WakeD
 	const size_t nPnl = sheets.getSheetSize();
 
 	//В быстром режиме влияние удаленных групп панелей учитывается через мультипольные разложения
-	const bool useMultipoles = (W.getPassport().numericalSchemes.velocityComputation.second == 1) && (nPnl > 0);
+	const bool useMultipoles = false;//(W.getPassport().numericalSchemes.velocityComputation.second == 1) && (nPnl > 0);
 
 	auto getR = [this](size_t j) -> const Point2D& { return afl.getR(j); };
 	auto getDens = [this](size_t j) -> std::complex<double> 

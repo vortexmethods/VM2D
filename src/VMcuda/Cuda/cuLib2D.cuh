@@ -76,7 +76,7 @@ void cuCalculateConvVeloWake(size_t npt, double* pt, size_t nvt, double* vt, siz
 void cuCalculateConvVeloWakeFromVirtual(size_t npt, double* pt, size_t npnl, double* r, double* freegamma, double* freegammalin, double* attgamma, double* attgammalin, double* attsource, double* attsourcelin, double* vel);
 
 void cuCalculateDiffVeloWake(size_t npt, double* pt, size_t nvt, double* vt, double* i1, double* i2, double* rd, double minRad);
-void cuCalculateDiffVeloWakeMesh(size_t npt, double* pt, size_t nvt, double* vt, int* mesh, double meshStep, double* i1, double* i2, double* rd);
+void cuCalculateDiffVeloWakeNBR(size_t npt, double* pt, size_t nvt, double* vt, float* i1, float* i2, double* rd, double minRad, int* start, int* count, int* idx);
 void cuCalculateDiffVeloWakeFromPanels(size_t npt, double* pt, size_t npnl, double* r, double* freegamma, double* freegammalin, double* i1, double* i2, double* rd, double minRad);
 
 void cuCalculateSurfDiffVeloWake(size_t npt, double* pt, size_t nvt, double* vt, double* i0, double* i3, double* rd, double* meanEps, double minRd, double* visstr);

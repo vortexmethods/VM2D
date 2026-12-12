@@ -543,24 +543,22 @@ __global__ void CU_calc_I1I2(
 	//	printf("fromWake:  i = %d, val1 = %f, val2.x = %f, val2.y = %f\n", (int)i, val1, val2x, val2y);
 }
 
-
-__global__ void CU_calc_I1I2mesh(
+/*
+__global__ void CU_calc_I1I2NBR(
 	size_t npt, double* pt,
 	size_t nvt, double* vt,
 	double* i1, double* i2,
-	double* rd, int* dev_ptr_mesh)
+	double* rd, double minRd,
+	int* start, int* count, int* idx)
 {
-	__shared__ double shx[CUBLOCK];
-	__shared__ double shy[CUBLOCK];
-	__shared__ double shg[CUBLOCK];
-	__shared__ int shmshx[CUBLOCK];
-	__shared__ int shmshy[CUBLOCK];
-
 	size_t i = blockIdx.x * blockDim.x + threadIdx.x;
 
-	double ptx = pt[i*sizeVort + posR + 0];
-	double pty = pt[i*sizeVort + posR + 1];
-	double rdi = rd[i];
+	if (i >= npt)
+		return;
+
+	double ptx = pt[i * sizeVort + posR + 0];
+	double pty = pt[i * sizeVort + posR + 1];
+	double rdi = myMax(rd[i], minRd);
 
 	double val1 = 0.0;
 	double val2x = 0.0;
@@ -568,56 +566,101 @@ __global__ void CU_calc_I1I2mesh(
 
 	double dx, dy, dr;
 	double expr, exprdivdr;
-	
-	double diffRadius = 8.0*rdi;
 
-	int imshx = dev_ptr_mesh[2 * i + 0];
-	int imshy = dev_ptr_mesh[2 * i + 1];
-
-	for (size_t j = 0; j < nvt; j += CUBLOCK)
+	for (int j = start[i]; j < start[i] + count[i]; ++j)
 	{
-		shx[threadIdx.x] = vt[(j + threadIdx.x)*sizeVort + posR + 0];
-		shy[threadIdx.x] = vt[(j + threadIdx.x)*sizeVort + posR + 1];
-		shg[threadIdx.x] = vt[(j + threadIdx.x)*sizeVort + posG + 0];
+		int infl = idx[j];
+		double vtx = vt[infl * sizeVort + posR + 0];
+		double vty = vt[infl * sizeVort + posR + 1];
+		double vtg = vt[infl * sizeVort + posG];
+		
+		dx = ptx - vtx;
+		dy = pty - vty;
 
-		shmshx[threadIdx.x] = dev_ptr_mesh[(j + threadIdx.x)*2 + 0];
-		shmshy[threadIdx.x] = dev_ptr_mesh[(j + threadIdx.x)*2 + 1];
+		dr = sqrt(dx * dx + dy * dy);
 
-		__syncthreads();
-
-		for (size_t q = 0; q < CUBLOCK; ++q)
+		if (dr > 1e-10)
 		{
-			if (j + q < nvt)
-			{
-				if ((abs(imshx - shmshx[q]) < 25) && (abs(imshy - shmshy[q]) < 25))
-				{
-					dx = ptx - shx[q];
-					dy = pty - shy[q];
+			expr = vtg * exp(-dr / rdi);
+			exprdivdr = expr / dr;
+			
+			//if (i == 0)
+			//	printf("from: %d, contrib: %f (g = %f, dr = %f, rdi = %f)\n", infl, expr, vtg, dr, rdi);
 
-					dr = sqrt(dx*dx + dy * dy);
-
-					if ((dr < diffRadius) && (dr > 1e-10))
-					{
-						expr = shg[q] * exp(-dr / rdi);
-						exprdivdr = expr / dr;
-						val1 += expr;
-						val2x += exprdivdr * dx;
-						val2y += exprdivdr * dy;
-					}//if (rij>1e-10)
-				}
-			}
-		}
-		__syncthreads();
+			val1 += expr;
+			val2x += exprdivdr * dx;
+			val2y += exprdivdr * dy;
+		}//if (rij>1e-10)				
 	}
 
-	if (i < npt) 
-	{
-		i1[i] = val1;
-		i2[2 * i + 0] = val2x;
-		i2[2 * i + 1] = val2y;
-	}
+	i1[i] = val1;
+	i2[2 * i + 0] = val2x;
+	i2[2 * i + 1] = val2y;
+}
+*/
+
+__device__ __forceinline__ float fast_exp_schraudolph(float x) {
+	// Для отрицательных x обязательно floor, а не приведение к int
+	float scaled = x * 12102203.0f; // x * (2^23 / ln(2))
+	int i = (int)floorf(scaled);    // floorf критичен для x < 0
+	i += 1064986823;                // магическая константа (смещение)
+	return __int_as_float(i);
 }
 
+__global__ void CU_calc_I1I2NBR(
+	size_t npt, const double* __restrict__ pt,
+	size_t nvt, const double* __restrict__  vt,
+	float* __restrict__  i1, float* __restrict__  i2,
+	const double* __restrict__  rd, double minRd,
+	const int* __restrict__  start, const int* __restrict__  count, const int* __restrict__  idx)
+{
+	size_t i = blockIdx.x * blockDim.x + threadIdx.x;
+
+	if (i >= npt)
+		return;
+		
+	const double2 ptCoordDbl = *(double2*)&pt[i * sizeVort + posR];
+	const float2 ptCoord = { (float)ptCoordDbl.x, (float)ptCoordDbl.y };
+	
+	float rdi = ::fmaxf((float)rd[i], (float)minRd);
+
+	float val1 = 0.0f;
+	float2 val2 = { 0.0f, 0.0f };	
+
+	float dx, dy, invDr;
+	float expr, exprdivdr;
+
+	for (int j = start[i]; j < start[i] + count[i]; ++j)
+	{
+		int infl = idx[j];		
+		const double2 vortex = __ldg(reinterpret_cast<const double2*>(&vt[infl * sizeVort]));
+		float2 vtCoord = { (float)vortex.x, (float)vortex.y };
+
+		const double vtG = __ldg(reinterpret_cast<const double*>(&vt[infl * sizeVort + posG]));
+
+		dx = ptCoord.x - vtCoord.x;
+		dy = ptCoord.y - vtCoord.y;
+
+		invDr = rsqrtf(dx * dx + dy * dy);
+
+		if (invDr < 1e+10f)
+		{
+			//expr = (float)vtG * __expf(-1.0f / (rdi * invDr));
+			expr = (float)vtG * fast_exp_schraudolph(-1.0f / (rdi * invDr));
+			exprdivdr = expr * invDr;
+
+			//if (i == 0)
+			//	printf("from: %d, contrib: %f (g = %f, dr = %f, rdi = %f)\n", infl, expr, vtg, dr, rdi);
+
+			val1 += expr;
+			val2.x += exprdivdr * dx;
+			val2.y += exprdivdr * dy;
+		}//if (rij>1e-10)				
+	}
+
+	i1[i] = val1;
+	*(float2*)&i2[2 * i] = val2;
+}
 
 
 __global__ void CU_calc_I1I2FromPanels(
@@ -1868,20 +1911,13 @@ void cuCalculateDiffVeloWake(size_t npt, double* pt, size_t nvt, double* vt, dou
 		std::cout << cudaGetErrorString(err1) << " (erCU_calc_I1I201)" << std::endl;
 }
 
-void cuCalculateDiffVeloWakeMesh(size_t npt, double* pt, size_t nvt, double* vt, int* mesh, double meshStep, double* i1, double* i2, double* rd)
+void cuCalculateDiffVeloWakeNBR(size_t npt, double* pt, size_t nvt, double* vt, float* i1, float* i2, double* rd, double minRad, int* start, int* count, int *idx)
 {
-	dim3 blocks1(cuCalcBlocks(nvt)), blocks2(cuCalcBlocks(npt)), threads(CUBLOCK);
-	CU_calc_mesh << < blocks1, threads >> > (nvt, vt, mesh, meshStep);
-	
+	dim3 blocks(cuCalcBlocks(npt)), threads(CUBLOCK);
+	CU_calc_I1I2NBR << < blocks, threads >> > (npt, pt, nvt, vt, i1, i2, rd, minRad, start, count, idx);
 	cudaError_t err1 = cudaGetLastError();
 	if (err1 != cudaSuccess)
-		std::cout << cudaGetErrorString(err1) << " (erCU_calc_mesh01)" << std::endl;
-
-	CU_calc_I1I2mesh << < blocks2, threads >> > (npt, pt, nvt, vt, i1, i2, rd, mesh);
-
-	cudaError_t err2 = cudaGetLastError();
-	if (err2 != cudaSuccess)
-		std::cout << cudaGetErrorString(err2) << " (erCU_calc_I1I2mesh01)" << std::endl;
+		std::cout << cudaGetErrorString(err1) << " (erCU_calc_I1I201)" << std::endl;
 }
 
 void cuCalculateDiffVeloWakeFromPanels(size_t npt, double* pt, size_t npnl, double* r, double* freegamma, double* freegammalin, double* i1, double* i2, double* rd, double minRad)

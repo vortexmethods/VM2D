@@ -75,7 +75,7 @@
                         const int kch = ((nnodes - 1) - k) * orderAlignment; //позиция, куда будут записаны мм для текущего внутреннего узла в массиве moms
                         //moms хранится не по индексу srt, а по отсортированному порядку узлов
 
-    //Считаем bounding box текущего узла из двух детей
+                        //Считаем bounding box текущего узла из двух детей
                         for (i = 0; i < 2; i++)
                         {
                             const int chd = i * chdPair.second + (1 - i) * chdPair.first; // индекс i-го ребенка
@@ -137,15 +137,35 @@
                                 {
                                     mom0 = double2{ gamma[sortedBody], 0.0 };
                                     //для вихря все остальные мм нулевые
-mom1 = mom2 = mom3 = mom4 = mom5 = mom6 = mom7 = mom8 = mom9 = mom10 = mom11 = mom12 = mom13 = mom14 = mom15 = double2{ 0.0, 0.0 };
+                                    mom1 = mom2 = mom3 = mom4 = mom5 = mom6 = mom7 = mom8 = mom9 = mom10 = mom11 = mom12 = mom13 = mom14 = mom15 = double2{ 0.0, 0.0 };
                                     double2 pos = object[sortedBody];
                                     dr = pos - cen;
                                     m[i] = 1;
                                 } //objectType==point4
 
                                 if (objectType == object_T::panel)
-								{
-								  //...
+                                {
+                                    double2* panelMom = panelMoms.data() + sortedBody * orderAlignment;
+                                    CalcPanelMoments(sortedBody, 16, panelMom);
+                                     mom0 = panelMom[0];
+                                     mom1 = panelMom[1];
+                                     mom2 = panelMom[2];
+                                     mom3 = panelMom[3];
+                                     mom4 = panelMom[4];
+                                     mom5 = panelMom[5];
+                                     mom6 = panelMom[6];
+                                     mom7 = panelMom[7];
+                                     mom8 = panelMom[8];
+                                     mom9 = panelMom[9];
+                                     mom10 = panelMom[10];
+                                     mom11 = panelMom[11];
+                                     mom12 = panelMom[12];
+                                     mom13 = panelMom[13];
+                                     mom14 = panelMom[14];
+                                     mom15 = panelMom[15];
+                                    
+                                    dr = object[sortedBody] - cen;
+                                    m[i] = 1;
                                 } //objectType == panel
 
                             }

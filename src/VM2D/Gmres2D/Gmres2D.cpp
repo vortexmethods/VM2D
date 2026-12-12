@@ -727,7 +727,7 @@ GmresSolver::~GmresSolver()
 }
 
 
-#ifdef USE_CUDA
+
 void GmresSolver::GMRES(
 	std::vector<std::vector<double>>& X,
 	std::vector<double>& R,
@@ -738,10 +738,11 @@ void GmresSolver::GMRES(
 {
 	VMlib::vmTimer tAll("All"), tPre("Pre"), tIter("Iter"), tPost("Post"), tIter1("Iter1"), tIterOther("IterOther"), 
 		tCG("tCG"), tGC("tGC"), tWrapper("tWrapper"), tSplit("tSplit"), tPrecond("tPrecond"), tRot("tRot"), 
-		tRotA("tRotA"), tRotB("tRotB"), tRotC("tRotC"), tRotD("tRotD");
-	
+		tRotA("tRotA"), tRotB("tRotB"), tRotC("tRotC"), tRotD("tRotD"), tv1("tv1"), tv2("tv2"), tv3("tv3");
 	tAll.start();
 	tPre.start();
+
+	const bool precond = true;
 
 	size_t m;	
 	double beta;
@@ -750,10 +751,22 @@ void GmresSolver::GMRES(
 	int order = W.getPassport().numericalSchemes.gmresMultipoleOrder;
 	double theta = W.getPassport().numericalSchemes.gmresTheta;
 	double itheta2 = 1.0 / (theta * theta);
-	auto& treePnlInfl = *W.getNonConstCuda().inflTreePnlVortex;
+
+#ifdef USE_CUDA
+	auto& treePnlInflVortex = *W.getNonConstCuda().inflTreePnlVortex;
+	auto& treePnlCntr = *W.getNonConstCuda().inflTreePnlVortex;  //ОДНО и то же, это важно
+#else
+	auto& treePnlInflVortex = W.getInflTreePnlVortex();
+	auto& treePnlCntr = W.getCntrTreePnl();
+#endif
+
 
 	if (W.isAnyMovableOrDeformable() || W.getCurrentStep() == 0)
-		treePnlInfl.MemoryAllocateForGMRES((W.getCurrentStep() == 0), itheta2);
+#ifdef USE_CUDA
+		treePnlInflVortex.MemoryAllocateForGMRES((W.getCurrentStep() == 0), itheta2);
+#else
+		{}
+#endif
 
 	if (W.getCurrentStep() == 0 || W.isAnyMovableOrDeformable())
 #pragma omp parallel for
@@ -814,9 +827,11 @@ void GmresSolver::GMRES(
 
 		
 		//Прогонка 
-		SolM(vbuf1, vbuf1, p);
-		if (linScheme)
-			SolCircleRun(vbuf1, vbuf1, p);
+		if (precond) {
+			SolM(vbuf1, vbuf1, p);
+			if (linScheme)
+				SolCircleRun(vbuf1, vbuf1, p);
+		}
 
 		for (size_t j = np[p]; j < np[p] + nPanelsP; ++j)
 		{
@@ -847,9 +862,13 @@ void GmresSolver::GMRES(
 
 	double gs = beta;
 	
+
+#ifdef USE_CUDA
 	double* dev_ptr_rhs = W.getAirfoil(0).devRhsPtr;
 	double* dev_ptr_rhsLin = (linScheme ? W.getAirfoil(0).devRhsLinPtr : nullptr);
-
+#else
+	std::vector<double> host_rhs(totalVsize, 0.0), host_rhsLin(totalVsize, 0.0);
+#endif
 
 
 	const double zero = 0.0, unit = 1.0;
@@ -891,31 +910,79 @@ void GmresSolver::GMRES(
 				}
 				npred += W.getAirfoil(i).getNumberOfPanels();
 			}
+
+#ifdef USE_CUDA
 			W.getNonConstCuda().SetSolution(bufcurrentSol.data() + nTotPan, W.getNonConstCuda().dev_solLin, nTotPan);
+#endif
 		}
+
+
+#ifdef USE_CUDA
 		W.getNonConstCuda().SetSolution(bufcurrentSol.data(), W.getNonConstCuda().dev_sol, nTotPan);
-		
+#endif
 		tCG.stop();
 
 		if (j>0)
 			tWrapper.start();
 		
-		treePnlInfl.UpdatePanelFreeVortexIntensity(W.getNonConstCuda().dev_sol, W.getNonConstCuda().dev_solLin);
-		treePnlInfl.UpwardTraversal(order);
-		treePnlInfl.DownwardTraversalGMRES(dev_ptr_rhs, dev_ptr_rhsLin, itheta2, order, j, (W.isAnyMovableOrDeformable() || W.getCurrentStep()==0));
-		
+#ifdef USE_CUDA	
+		tv1.start();
+		treePnlInflVortex.UpdatePanelFreeVortexIntensity(W.getNonConstCuda().dev_sol, W.getNonConstCuda().dev_solLin);
+		tv1.stop();
+
+		tv2.start();
+		treePnlInflVortex.UpwardTraversal(order);
+		tv2.stop();
+
+		tv3.start();
+		treePnlInflVortex.DownwardTraversalGMRES(dev_ptr_rhs, dev_ptr_rhsLin, itheta2, order, j, (W.isAnyMovableOrDeformable() || W.getCurrentStep()==0));
+		tv3.stop();
+#else
+		tv1.start();
+		if (linScheme)				
+		{
+			std::vector<double> currentSolConst(bufcurrentSol.begin(), bufcurrentSol.begin() + nTotPan);
+			std::vector<double> currentSolLin(bufcurrentSol.begin() + nTotPan, bufcurrentSol.begin() + 2 * nTotPan);
+			treePnlInflVortex.UpdatePanelFreeVortexIntensity(currentSolConst, currentSolLin);
+		}		
+		else
+			treePnlInflVortex.UpdatePanelFreeVortexIntensity(bufcurrentSol);
+		tv1.stop();
+
+		tv2.start();
+		treePnlInflVortex.UpwardTraversal(order);
+		tv2.stop();
+
+		tv3.start();
+		treePnlInflVortex.DownwardTraversalVorticesToPanels(treePnlCntr, host_rhs, host_rhsLin, W.getPassport().numericalSchemes.gmresTheta, W.getPassport().numericalSchemes.gmresMultipoleOrder);
+		tv3.stop();
+#endif
+
 		if (j>0)
 			tWrapper.stop();
 
 		tGC.start();
 
 		if (!linScheme)
+#ifdef USE_CUDA	
 			W.getCuda().CopyMemFromDev<double, 1>(nTotPan, dev_ptr_rhs, w.data(), 22);
+#else
+			for (size_t j = 0; j < nTotPan; ++j)
+				w[j] = host_rhs[j];
+#endif
 
 		if (linScheme)
 		{
+#ifdef USE_CUDA	
 			W.getCuda().CopyMemFromDev<double, 1>(nTotPan, dev_ptr_rhs, bufnewSol.data(), 22);
 			W.getCuda().CopyMemFromDev<double, 1>(nTotPan, dev_ptr_rhsLin, bufnewSol.data() + nTotPan, 22);
+#else
+			for (size_t j = 0; j < nTotPan; ++j)
+			{
+				bufnewSol[j] = host_rhs[j];
+				bufnewSol[j + nTotPan] = host_rhsLin[j];
+			}
+#endif
 		}
 
 		tGC.stop();
@@ -992,9 +1059,11 @@ void GmresSolver::GMRES(
 						
 
 			//Прогонка
-			SolM(vbuf2, vbuf2, p);
-			if (linScheme)
-				SolCircleRun(vbuf2, vbuf2, p);			
+			if (precond) {
+				SolM(vbuf2, vbuf2, p);
+				if (linScheme)
+					SolCircleRun(vbuf2, vbuf2, p);
+			}
 
 			for (size_t j = np[p]; j < np[p] + nPanelsP; ++j)
 			{
@@ -1027,12 +1096,13 @@ void GmresSolver::GMRES(
 			//mul.reserve(j * 2);
 			//cudaFree(mulptr);
 			//cudaMalloc((void**)&mulptr, j * 2 * sizeof(double));
-
+			/*
 			double* devViBund_new;
 			cudaMalloc((void**)&devViBund_new, (totalVsize + nAfl) * j * 2 * sizeof(double));
 			cudaMemcpy(devViBund_new, devViBund, (totalVsize + nAfl) * j * sizeof(double), cudaMemcpyDeviceToDevice);
 			cudaFree(devViBund);
 			devViBund = devViBund_new;
+			*/
 		}
 
 		tRotA.stop();		
@@ -1137,8 +1207,7 @@ void GmresSolver::GMRES(
 		tRotD.start();
 
 		if (IterRot(nrmRhs, gs, (int)m, false))
-		{
-			//std::cout << "iterations in GMRES = " << j + 1 << std::endl;
+		{			
 			if (j != 0) 
 				tIterOther.stop();
 			tRotD.stop();
@@ -1230,6 +1299,8 @@ void GmresSolver::GMRES(
 	tAll.stop();
 
 	/*
+	std::cout << "iterations in GMRES = " << m << std::endl;
+	
 	std::cout << "tAll   = " << tAll.duration() << std::endl;
 	std::cout << "tPre   = " << tPre.duration() << std::endl;
 	std::cout << "tIter  = " << tIter.duration() << std::endl;
@@ -1243,6 +1314,9 @@ void GmresSolver::GMRES(
 	std::cout << "tCG      = " << tCG.duration() / (double)(m) << std::endl;
 	std::cout << "tGC      = " << tGC.duration() / (double)(m) << std::endl;
 	std::cout << "tWrap(>0)= " << tWrapper.duration() / (double)(m - 1) << std::endl;
+	std::cout << "tv1= " << tv1.duration() / (double)(m - 1) << std::endl;
+	std::cout << "tv2= " << tv2.duration() / (double)(m - 1) << std::endl;
+	std::cout << "tv3= " << tv3.duration() / (double)(m - 1) << std::endl;
 	std::cout << "tSplit   = " << tSplit.duration() / (double)(m) << std::endl;
 	std::cout << "tPrecond = " << tPrecond.duration() / (double)(m) << std::endl;
 	std::cout << "tRot     = " << (tRotA.duration() + tRotB.duration() + tRotC.duration() +tRotD.duration()) / (double)(m) << std::endl;
@@ -1254,4 +1328,3 @@ void GmresSolver::GMRES(
 	//std::cout << "   tRotD = " << tRotD.duration() / (double)(m) << std::endl;
 }
 
-#endif

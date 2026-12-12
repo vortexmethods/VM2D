@@ -91,8 +91,13 @@ namespace VM2D
 
 		mutable double* devI0Ptr;
 		mutable float* devI0fPtr;
+		
 		mutable double* devI1Ptr;
+		mutable float* devI1fPtr;
+				
 		mutable double* devI2Ptr;
+		mutable float* devI2fPtr;
+
 		mutable double* devI3Ptr;
 		mutable float* devI3fPtr;
 
