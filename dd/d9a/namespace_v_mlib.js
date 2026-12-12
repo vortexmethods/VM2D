@@ -1,5 +1,8 @@
 var namespace_v_mlib =
 [
+    [ "MultiArray", "d6/dbd/class_v_mlib_1_1_multi_array.html", "d6/dbd/class_v_mlib_1_1_multi_array" ],
+    [ "InterpolatorInitialization", "d1/d02/struct_v_mlib_1_1_interpolator_initialization.html", "d1/d02/struct_v_mlib_1_1_interpolator_initialization" ],
+    [ "Interpolator", "d9/dd1/class_v_mlib_1_1_interpolator.html", "d9/dd1/class_v_mlib_1_1_interpolator" ],
     [ "LogStream", "d1/dd8/class_v_mlib_1_1_log_stream.html", "d1/dd8/class_v_mlib_1_1_log_stream" ],
     [ "nummatrix", "da/d3c/class_v_mlib_1_1nummatrix.html", "da/d3c/class_v_mlib_1_1nummatrix" ],
     [ "numvector", "d6/dd4/class_v_mlib_1_1numvector.html", "d6/dd4/class_v_mlib_1_1numvector" ],

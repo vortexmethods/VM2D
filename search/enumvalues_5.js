@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['momdipole3d_0',['MomDipole3d',['../db/d0f/namespacefmm.html#affc43cbd6d2ab30c2b4ee589b502fc7fae2a1b77fde499261145b60dc6609bcd1',1,'fmm']]]
+  ['linscheme_0',['linScheme',['../d5/dde/_gpudefs_8h.html#aa1d4b858f5413e9ec2808de4ba12af76ad5753c62e4d5b53b1d99f1aa62560b5e',1,'Gpudefs.h']]]
 ];

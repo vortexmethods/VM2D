@@ -1,7 +1,9 @@
 <map id="VM2D::Airfoil::isAfter" name="VM2D::Airfoil::isAfter">
-<area shape="rect" id="Node000001" title="Проверка, идет ли вершина i следом за вершиной j." alt="" coords="214,36,371,64"/>
-<area shape="rect" id="Node000002" href="$db/de9/class_v_m2_d_1_1_airfoil.html#abe3a4daab0a87f5967be9d9cd153bd05" title="Вычисление коэффициентов матрицы, состоящей из интегралов от (r&#45;xi)/|r&#45;xi|^2." alt="" coords="8,5,163,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="196,36,164,33,164,28,201,35"/>
-<area shape="rect" id="Node000003" href="$d6/d76/class_v_m2_d_1_1_gmres_solver.html#a99ec18388a3e5830fc358382cdab4f03" title=" " alt="" coords="5,57,166,102"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="196,64,167,70,166,65,201,63"/>
+<area shape="rect" id="Node000001" title="Проверка, идет ли вершина i следом за вершиной j." alt="" coords="422,36,579,64"/>
+<area shape="rect" id="Node000002" href="$db/de9/class_v_m2_d_1_1_airfoil.html#abe3a4daab0a87f5967be9d9cd153bd05" title="Вычисление коэффициентов матрицы, состоящей из интегралов от (r&#45;xi)/|r&#45;xi|^2." alt="" coords="216,5,372,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="404,36,372,33,372,28,409,36"/>
+<area shape="rect" id="Node000003" href="$d6/d76/class_v_m2_d_1_1_gmres_solver.html#a99ec18388a3e5830fc358382cdab4f03" title=" " alt="" coords="214,57,374,102"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="409,63,375,70,374,65,404,63"/>
+<area shape="rect" id="Node000004" href="$d6/d76/class_v_m2_d_1_1_gmres_solver.html#ac7dfbe8d6eb120af401c6ccaf5fe9de1" title=" " alt="" coords="5,57,166,102"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="196,79,166,82,166,77,201,79"/>
 </map>

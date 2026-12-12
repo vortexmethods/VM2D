@@ -358,46 +358,46 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="../../d3/d9f/cpu_tree_info_8cpp_source.html#l00685">685</a> of file <a class="el" href="../../d3/d9f/cpu_tree_info_8cpp_source.html">cpuTreeInfo.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  686</span>    {</div>
-<div class="line"><span class="lineno">  687</span>        <span class="keywordtype">int</span> location;</div>
-<div class="line"><span class="lineno">  688</span> </div>
-<div class="line"><span class="lineno">  689</span>        <span class="keywordtype">double</span> a = <span class="keywordtype">object</span>[3] - <span class="keywordtype">object</span>[1];</div>
-<div class="line"><span class="lineno">  690</span>        <span class="keywordtype">double</span> b = <span class="keywordtype">object</span>[2] - <span class="keywordtype">object</span>[0];</div>
-<div class="line"><span class="lineno">  691</span> </div>
-<div class="line"><span class="lineno">  692</span>        <span class="keywordtype">double</span> distanceSegment;</div>
-<div class="line"><span class="lineno">  693</span> </div>
-<div class="line"><span class="lineno">  694</span>        std::pair&lt;double, double&gt; dr = std::make_pair&lt;double, double&gt;(point[0] - <span class="keywordtype">object</span>[0], point[1] - <span class="keywordtype">object</span>[1]);</div>
-<div class="line"><span class="lineno">  695</span> </div>
-<div class="line"><span class="lineno">  696</span>        <span class="keywordtype">double</span> r_numerator = dr.first * b + dr.second * a;</div>
-<div class="line"><span class="lineno">  697</span>        <span class="keywordtype">double</span> r_denomenator = b * b + a * a;</div>
-<div class="line"><span class="lineno">  698</span>        <span class="keywordtype">double</span> r = r_numerator / r_denomenator;</div>
-<div class="line"><span class="lineno">  699</span> </div>
-<div class="line"><span class="lineno">  700</span>        <span class="keywordtype">double</span> s = (dr.first * a - dr.second * b);</div>
-<div class="line"><span class="lineno">  701</span> </div>
-<div class="line"><span class="lineno">  702</span>        <span class="keywordflow">if</span> ((r &gt;= 0) &amp;&amp; (r &lt;= 1))</div>
-<div class="line"><span class="lineno">  703</span>        {</div>
-<div class="line"><span class="lineno">  704</span>            distanceSegment = s * s / r_denomenator;</div>
-<div class="line"><span class="lineno">  705</span>            location = 0;</div>
-<div class="line"><span class="lineno">  706</span>        }</div>
-<div class="line"><span class="lineno">  707</span>        <span class="keywordflow">else</span></div>
-<div class="line"><span class="lineno">  708</span>        {</div>
-<div class="line"><span class="lineno">  709</span>            <span class="keywordtype">double</span> dist1 = dr.first * dr.first + dr.second * dr.second;</div>
-<div class="line"><span class="lineno">  710</span>            <span class="keywordtype">double</span> <a class="code hl_function" href="../../df/dc5/numvector_8h.html#ac194ed285a79bbaf94d6215ca77cca27">dist2</a> = <a class="code hl_function" href="../../d1/de2/_v_mlib_2defs_2defs_8h.html#aa9c30c1d592b3896cac80167bb5c9697">sqr</a>(point[0] - <span class="keywordtype">object</span>[2]) + <a class="code hl_function" href="../../d1/de2/_v_mlib_2defs_2defs_8h.html#aa9c30c1d592b3896cac80167bb5c9697">sqr</a>(point[1] - <span class="keywordtype">object</span>[3]);</div>
-<div class="line"><span class="lineno">  711</span>            <span class="keywordflow">if</span> (dist1 &lt; <a class="code hl_function" href="../../df/dc5/numvector_8h.html#ac194ed285a79bbaf94d6215ca77cca27">dist2</a>)</div>
-<div class="line"><span class="lineno">  712</span>            {</div>
-<div class="line"><span class="lineno">  713</span>                distanceSegment = dist1;</div>
-<div class="line"><span class="lineno">  714</span>                location = -1;</div>
-<div class="line"><span class="lineno">  715</span>            }</div>
-<div class="line"><span class="lineno">  716</span>            <span class="keywordflow">else</span></div>
-<div class="line"><span class="lineno">  717</span>            {</div>
-<div class="line"><span class="lineno">  718</span>                distanceSegment = <a class="code hl_function" href="../../df/dc5/numvector_8h.html#ac194ed285a79bbaf94d6215ca77cca27">dist2</a>;</div>
-<div class="line"><span class="lineno">  719</span>                location = 1;</div>
-<div class="line"><span class="lineno">  720</span>            }</div>
-<div class="line"><span class="lineno">  721</span>        }</div>
-<div class="line"><span class="lineno">  722</span> </div>
-<div class="line"><span class="lineno">  723</span>        <span class="keywordflow">return</span> std::make_pair(distanceSegment, location);</div>
-<div class="line"><span class="lineno">  724</span>    }</div>
+<p class="definition">Definition at line <a class="el" href="../../d3/d9f/cpu_tree_info_8cpp_source.html#l00820">820</a> of file <a class="el" href="../../d3/d9f/cpu_tree_info_8cpp_source.html">cpuTreeInfo.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  821</span>    {</div>
+<div class="line"><span class="lineno">  822</span>        <span class="keywordtype">int</span> location;</div>
+<div class="line"><span class="lineno">  823</span> </div>
+<div class="line"><span class="lineno">  824</span>        <span class="keywordtype">double</span> a = <span class="keywordtype">object</span>[3] - <span class="keywordtype">object</span>[1];</div>
+<div class="line"><span class="lineno">  825</span>        <span class="keywordtype">double</span> b = <span class="keywordtype">object</span>[2] - <span class="keywordtype">object</span>[0];</div>
+<div class="line"><span class="lineno">  826</span> </div>
+<div class="line"><span class="lineno">  827</span>        <span class="keywordtype">double</span> distanceSegment;</div>
+<div class="line"><span class="lineno">  828</span> </div>
+<div class="line"><span class="lineno">  829</span>        std::pair&lt;double, double&gt; dr = std::make_pair&lt;double, double&gt;(point[0] - <span class="keywordtype">object</span>[0], point[1] - <span class="keywordtype">object</span>[1]);</div>
+<div class="line"><span class="lineno">  830</span> </div>
+<div class="line"><span class="lineno">  831</span>        <span class="keywordtype">double</span> r_numerator = dr.first * b + dr.second * a;</div>
+<div class="line"><span class="lineno">  832</span>        <span class="keywordtype">double</span> r_denomenator = b * b + a * a;</div>
+<div class="line"><span class="lineno">  833</span>        <span class="keywordtype">double</span> r = r_numerator / r_denomenator;</div>
+<div class="line"><span class="lineno">  834</span> </div>
+<div class="line"><span class="lineno">  835</span>        <span class="keywordtype">double</span> s = (dr.first * a - dr.second * b);</div>
+<div class="line"><span class="lineno">  836</span> </div>
+<div class="line"><span class="lineno">  837</span>        <span class="keywordflow">if</span> ((r &gt;= 0) &amp;&amp; (r &lt;= 1))</div>
+<div class="line"><span class="lineno">  838</span>        {</div>
+<div class="line"><span class="lineno">  839</span>            distanceSegment = s * s / r_denomenator;</div>
+<div class="line"><span class="lineno">  840</span>            location = 0;</div>
+<div class="line"><span class="lineno">  841</span>        }</div>
+<div class="line"><span class="lineno">  842</span>        <span class="keywordflow">else</span></div>
+<div class="line"><span class="lineno">  843</span>        {</div>
+<div class="line"><span class="lineno">  844</span>            <span class="keywordtype">double</span> dist1 = dr.first * dr.first + dr.second * dr.second;</div>
+<div class="line"><span class="lineno">  845</span>            <span class="keywordtype">double</span> <a class="code hl_function" href="../../df/dc5/numvector_8h.html#ac194ed285a79bbaf94d6215ca77cca27">dist2</a> = <a class="code hl_function" href="../../d1/de2/_v_mlib_2defs_2defs_8h.html#aa9c30c1d592b3896cac80167bb5c9697">sqr</a>(point[0] - <span class="keywordtype">object</span>[2]) + <a class="code hl_function" href="../../d1/de2/_v_mlib_2defs_2defs_8h.html#aa9c30c1d592b3896cac80167bb5c9697">sqr</a>(point[1] - <span class="keywordtype">object</span>[3]);</div>
+<div class="line"><span class="lineno">  846</span>            <span class="keywordflow">if</span> (dist1 &lt; <a class="code hl_function" href="../../df/dc5/numvector_8h.html#ac194ed285a79bbaf94d6215ca77cca27">dist2</a>)</div>
+<div class="line"><span class="lineno">  847</span>            {</div>
+<div class="line"><span class="lineno">  848</span>                distanceSegment = dist1;</div>
+<div class="line"><span class="lineno">  849</span>                location = -1;</div>
+<div class="line"><span class="lineno">  850</span>            }</div>
+<div class="line"><span class="lineno">  851</span>            <span class="keywordflow">else</span></div>
+<div class="line"><span class="lineno">  852</span>            {</div>
+<div class="line"><span class="lineno">  853</span>                distanceSegment = <a class="code hl_function" href="../../df/dc5/numvector_8h.html#ac194ed285a79bbaf94d6215ca77cca27">dist2</a>;</div>
+<div class="line"><span class="lineno">  854</span>                location = 1;</div>
+<div class="line"><span class="lineno">  855</span>            }</div>
+<div class="line"><span class="lineno">  856</span>        }</div>
+<div class="line"><span class="lineno">  857</span> </div>
+<div class="line"><span class="lineno">  858</span>        <span class="keywordflow">return</span> std::make_pair(distanceSegment, location);</div>
+<div class="line"><span class="lineno">  859</span>    }</div>
 <div class="ttc" id="a_v_mlib_2defs_2defs_8h_html_aa9c30c1d592b3896cac80167bb5c9697"><div class="ttname"><a href="../../d1/de2/_v_mlib_2defs_2defs_8h.html#aa9c30c1d592b3896cac80167bb5c9697">sqr</a></div><div class="ttdeci">T sqr(T x)</div><div class="ttdoc">Возведение числа в квадрат</div><div class="ttdef"><b>Definition</b> <a href="../../d1/de2/_v_mlib_2defs_2defs_8h_source.html#l00467">defs.h:467</a></div></div>
 <div class="ttc" id="anumvector_8h_html_ac194ed285a79bbaf94d6215ca77cca27"><div class="ttname"><a href="../../df/dc5/numvector_8h.html#ac194ed285a79bbaf94d6215ca77cca27">dist2</a></div><div class="ttdeci">auto dist2(const numvector&lt; T, n &gt; &amp;x, const numvector&lt; P, n &gt; &amp;y) -&gt; typename std::remove_const&lt; decltype(x[0] - y[0])&gt;::type</div><div class="ttdoc">Вычисление квадрата расстояния между двумя точками</div><div class="ttdef"><b>Definition</b> <a href="../../df/dc5/numvector_8h_source.html#l00836">numvector.h:836</a></div></div>
 </div><!-- fragment --><div class="dynheader">
@@ -516,12 +516,12 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="../../d3/d9f/cpu_tree_info_8cpp_source.html#l00658">658</a> of file <a class="el" href="../../d3/d9f/cpu_tree_info_8cpp_source.html">cpuTreeInfo.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  659</span>    {        </div>
-<div class="line"><span class="lineno">  660</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> dx = ::fmin(lowerUpper[2], ::fmax(lowerUpper[0], rhs[0])) - rhs[0];</div>
-<div class="line"><span class="lineno">  661</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> dy = ::fmin(lowerUpper[3], ::fmax(lowerUpper[1], rhs[1])) - rhs[1];</div>
-<div class="line"><span class="lineno">  662</span>        <span class="keywordflow">return</span> dx * dx + dy * dy;</div>
-<div class="line"><span class="lineno">  663</span>    }</div>
+<p class="definition">Definition at line <a class="el" href="../../d3/d9f/cpu_tree_info_8cpp_source.html#l00793">793</a> of file <a class="el" href="../../d3/d9f/cpu_tree_info_8cpp_source.html">cpuTreeInfo.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  794</span>    {        </div>
+<div class="line"><span class="lineno">  795</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> dx = ::fmin(lowerUpper[2], ::fmax(lowerUpper[0], rhs[0])) - rhs[0];</div>
+<div class="line"><span class="lineno">  796</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> dy = ::fmin(lowerUpper[3], ::fmax(lowerUpper[1], rhs[1])) - rhs[1];</div>
+<div class="line"><span class="lineno">  797</span>        <span class="keywordflow">return</span> dx * dx + dy * dy;</div>
+<div class="line"><span class="lineno">  798</span>    }</div>
 </div><!-- fragment --><div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -564,22 +564,22 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="../../d3/d9f/cpu_tree_info_8cpp_source.html#l00726">726</a> of file <a class="el" href="../../d3/d9f/cpu_tree_info_8cpp_source.html">cpuTreeInfo.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  727</span>  {</div>
-<div class="line"><span class="lineno">  728</span>      <span class="keywordtype">double</span> dx = 0.0, dy = 0.0;</div>
-<div class="line"><span class="lineno">  729</span>      </div>
-<div class="line"><span class="lineno">  730</span>      <span class="keywordflow">if</span> (gabI[0] &gt; gabJ[2])</div>
-<div class="line"><span class="lineno">  731</span>          dx = gabI[0] - gabJ[2];</div>
-<div class="line"><span class="lineno">  732</span>      <span class="keywordflow">else</span> <span class="keywordflow">if</span> (gabJ[0] &gt; gabI[2])</div>
-<div class="line"><span class="lineno">  733</span>          dx = gabJ[0] - gabI[2];</div>
-<div class="line"><span class="lineno">  734</span> </div>
-<div class="line"><span class="lineno">  735</span>      <span class="keywordflow">if</span> (gabI[1] &gt; gabJ[3])</div>
-<div class="line"><span class="lineno">  736</span>          dy = gabI[1] - gabJ[3];</div>
-<div class="line"><span class="lineno">  737</span>      <span class="keywordflow">else</span> <span class="keywordflow">if</span> (gabJ[1] &gt; gabI[3])</div>
-<div class="line"><span class="lineno">  738</span>          dy = gabJ[1] - gabI[3];</div>
-<div class="line"><span class="lineno">  739</span> </div>
-<div class="line"><span class="lineno">  740</span>      <span class="keywordflow">return</span> dx * dx + dy * dy;</div>
-<div class="line"><span class="lineno">  741</span>  }</div>
+<p class="definition">Definition at line <a class="el" href="../../d3/d9f/cpu_tree_info_8cpp_source.html#l00861">861</a> of file <a class="el" href="../../d3/d9f/cpu_tree_info_8cpp_source.html">cpuTreeInfo.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  862</span>  {</div>
+<div class="line"><span class="lineno">  863</span>      <span class="keywordtype">double</span> dx = 0.0, dy = 0.0;</div>
+<div class="line"><span class="lineno">  864</span>      </div>
+<div class="line"><span class="lineno">  865</span>      <span class="keywordflow">if</span> (gabI[0] &gt; gabJ[2])</div>
+<div class="line"><span class="lineno">  866</span>          dx = gabI[0] - gabJ[2];</div>
+<div class="line"><span class="lineno">  867</span>      <span class="keywordflow">else</span> <span class="keywordflow">if</span> (gabJ[0] &gt; gabI[2])</div>
+<div class="line"><span class="lineno">  868</span>          dx = gabJ[0] - gabI[2];</div>
+<div class="line"><span class="lineno">  869</span> </div>
+<div class="line"><span class="lineno">  870</span>      <span class="keywordflow">if</span> (gabI[1] &gt; gabJ[3])</div>
+<div class="line"><span class="lineno">  871</span>          dy = gabI[1] - gabJ[3];</div>
+<div class="line"><span class="lineno">  872</span>      <span class="keywordflow">else</span> <span class="keywordflow">if</span> (gabJ[1] &gt; gabI[3])</div>
+<div class="line"><span class="lineno">  873</span>          dy = gabJ[1] - gabI[3];</div>
+<div class="line"><span class="lineno">  874</span> </div>
+<div class="line"><span class="lineno">  875</span>      <span class="keywordflow">return</span> dx * dx + dy * dy;</div>
+<div class="line"><span class="lineno">  876</span>  }</div>
 </div><!-- fragment --><div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -622,24 +622,24 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="../../d3/d9f/cpu_tree_info_8cpp_source.html#l00665">665</a> of file <a class="el" href="../../d3/d9f/cpu_tree_info_8cpp_source.html">cpuTreeInfo.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  666</span>    {</div>
-<div class="line"><span class="lineno">  667</span>       std::pair&lt;double, double&gt; rm_sq = std::make_pair&lt;double, double&gt;((lowerUpper[0] - rhs[0]) * (lowerUpper[0] - rhs[0]),</div>
-<div class="line"><span class="lineno">  668</span>            (lowerUpper[1] - rhs[1]) * (lowerUpper[1] - rhs[1]));</div>
-<div class="line"><span class="lineno">  669</span>       std::pair&lt;double, double&gt; rM_sq = std::make_pair&lt;double, double&gt;((lowerUpper[2] - rhs[0]) * (lowerUpper[2] - rhs[0]),</div>
-<div class="line"><span class="lineno">  670</span>            (lowerUpper[3] - rhs[1]) * (lowerUpper[3] - rhs[1]));</div>
-<div class="line"><span class="lineno">  671</span> </div>
-<div class="line"><span class="lineno">  672</span>        <span class="keywordflow">if</span> ((lowerUpper[2] + lowerUpper[0]) * 0.5 &lt; rhs[0])</div>
-<div class="line"><span class="lineno">  673</span>            std::swap(rm_sq.first, rM_sq.first);</div>
-<div class="line"><span class="lineno">  674</span> </div>
-<div class="line"><span class="lineno">  675</span>        <span class="keywordflow">if</span> ((lowerUpper[3] + lowerUpper[1]) * 0.5 &lt; rhs[1])</div>
-<div class="line"><span class="lineno">  676</span>            std::swap(rm_sq.second, rM_sq.second);</div>
-<div class="line"><span class="lineno">  677</span> </div>
-<div class="line"><span class="lineno">  678</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> dx = rm_sq.first + rM_sq.second;</div>
-<div class="line"><span class="lineno">  679</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> dy = rM_sq.first + rm_sq.second;</div>
-<div class="line"><span class="lineno">  680</span> </div>
-<div class="line"><span class="lineno">  681</span>        <span class="keywordflow">return</span> fmin(dx, dy);</div>
-<div class="line"><span class="lineno">  682</span>    }</div>
+<p class="definition">Definition at line <a class="el" href="../../d3/d9f/cpu_tree_info_8cpp_source.html#l00800">800</a> of file <a class="el" href="../../d3/d9f/cpu_tree_info_8cpp_source.html">cpuTreeInfo.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  801</span>    {</div>
+<div class="line"><span class="lineno">  802</span>       std::pair&lt;double, double&gt; rm_sq = std::make_pair&lt;double, double&gt;((lowerUpper[0] - rhs[0]) * (lowerUpper[0] - rhs[0]),</div>
+<div class="line"><span class="lineno">  803</span>            (lowerUpper[1] - rhs[1]) * (lowerUpper[1] - rhs[1]));</div>
+<div class="line"><span class="lineno">  804</span>       std::pair&lt;double, double&gt; rM_sq = std::make_pair&lt;double, double&gt;((lowerUpper[2] - rhs[0]) * (lowerUpper[2] - rhs[0]),</div>
+<div class="line"><span class="lineno">  805</span>            (lowerUpper[3] - rhs[1]) * (lowerUpper[3] - rhs[1]));</div>
+<div class="line"><span class="lineno">  806</span> </div>
+<div class="line"><span class="lineno">  807</span>        <span class="keywordflow">if</span> ((lowerUpper[2] + lowerUpper[0]) * 0.5 &lt; rhs[0])</div>
+<div class="line"><span class="lineno">  808</span>            std::swap(rm_sq.first, rM_sq.first);</div>
+<div class="line"><span class="lineno">  809</span> </div>
+<div class="line"><span class="lineno">  810</span>        <span class="keywordflow">if</span> ((lowerUpper[3] + lowerUpper[1]) * 0.5 &lt; rhs[1])</div>
+<div class="line"><span class="lineno">  811</span>            std::swap(rm_sq.second, rM_sq.second);</div>
+<div class="line"><span class="lineno">  812</span> </div>
+<div class="line"><span class="lineno">  813</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> dx = rm_sq.first + rM_sq.second;</div>
+<div class="line"><span class="lineno">  814</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> dy = rM_sq.first + rm_sq.second;</div>
+<div class="line"><span class="lineno">  815</span> </div>
+<div class="line"><span class="lineno">  816</span>        <span class="keywordflow">return</span> fmin(dx, dy);</div>
+<div class="line"><span class="lineno">  817</span>    }</div>
 </div><!-- fragment --><div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -688,17 +688,17 @@ template&lt;typename T&gt; </div>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="../../dc/d6f/_gmres2_d_8h_source.html#l00102">102</a> of file <a class="el" href="../../dc/d6f/_gmres2_d_8h_source.html">Gmres2D.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  103</span>    {</div>
-<div class="line"><span class="lineno">  104</span>        <span class="keywordtype">double</span> <a class="code hl_function" href="#a542c22d12fd209fd1fcdfc6aa163aeb4">norm</a> = 0;</div>
-<div class="line"><span class="lineno">  105</span><span class="preprocessor">        #ifndef OLD_OMP</span></div>
-<div class="line"><span class="lineno">  106</span><span class="preprocessor">        #pragma omp simd reduction(+:norm)</span></div>
-<div class="line"><span class="lineno">  107</span><span class="preprocessor">        #endif</span></div>
-<div class="line"><span class="lineno">  108</span>        <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; b.size(); i++)</div>
-<div class="line"><span class="lineno">  109</span>            <a class="code hl_function" href="#a542c22d12fd209fd1fcdfc6aa163aeb4">norm</a> += (b[i] * b[i]);</div>
-<div class="line"><span class="lineno">  110</span>        <span class="keywordflow">return</span> sqrt(<a class="code hl_function" href="#a542c22d12fd209fd1fcdfc6aa163aeb4">norm</a>);</div>
-<div class="line"><span class="lineno">  111</span>    }</div>
-<div class="ttc" id="anamespace_v_m2_d_html_a542c22d12fd209fd1fcdfc6aa163aeb4"><div class="ttname"><a href="#a542c22d12fd209fd1fcdfc6aa163aeb4">VM2D::norm</a></div><div class="ttdeci">double norm(const std::vector&lt; T &gt; &amp;b)</div><div class="ttdoc">Шаблонная функция вычисления евклидовой нормы вектора или списка</div><div class="ttdef"><b>Definition</b> <a href="../../dc/d6f/_gmres2_d_8h_source.html#l00102">Gmres2D.h:102</a></div></div>
+<p class="definition">Definition at line <a class="el" href="../../dc/d6f/_gmres2_d_8h_source.html#l00103">103</a> of file <a class="el" href="../../dc/d6f/_gmres2_d_8h_source.html">Gmres2D.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  104</span>    {</div>
+<div class="line"><span class="lineno">  105</span>        <span class="keywordtype">double</span> <a class="code hl_function" href="#a542c22d12fd209fd1fcdfc6aa163aeb4">norm</a> = 0;</div>
+<div class="line"><span class="lineno">  106</span><span class="preprocessor">        #ifndef OLD_OMP</span></div>
+<div class="line"><span class="lineno">  107</span><span class="preprocessor">        #pragma omp simd reduction(+:norm)</span></div>
+<div class="line"><span class="lineno">  108</span><span class="preprocessor">        #endif</span></div>
+<div class="line"><span class="lineno">  109</span>        <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; b.size(); i++)</div>
+<div class="line"><span class="lineno">  110</span>            <a class="code hl_function" href="#a542c22d12fd209fd1fcdfc6aa163aeb4">norm</a> += (b[i] * b[i]);</div>
+<div class="line"><span class="lineno">  111</span>        <span class="keywordflow">return</span> sqrt(<a class="code hl_function" href="#a542c22d12fd209fd1fcdfc6aa163aeb4">norm</a>);</div>
+<div class="line"><span class="lineno">  112</span>    }</div>
+<div class="ttc" id="anamespace_v_m2_d_html_a542c22d12fd209fd1fcdfc6aa163aeb4"><div class="ttname"><a href="#a542c22d12fd209fd1fcdfc6aa163aeb4">VM2D::norm</a></div><div class="ttdeci">double norm(const std::vector&lt; T &gt; &amp;b)</div><div class="ttdoc">Шаблонная функция вычисления евклидовой нормы вектора или списка</div><div class="ttdef"><b>Definition</b> <a href="../../dc/d6f/_gmres2_d_8h_source.html#l00103">Gmres2D.h:103</a></div></div>
 </div><!-- fragment --><div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -713,8 +713,10 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="../../d9/dd7/namespace_v_m2_d_a542c22d12fd209fd1fcdfc6aa163aeb4_icgraph.png" border="0" usemap="#ad9/dd7/namespace_v_m2_d_a542c22d12fd209fd1fcdfc6aa163aeb4_icgraph" loading="lazy" alt=""/></div>
 <map name="ad9/dd7/namespace_v_m2_d_a542c22d12fd209fd1fcdfc6aa163aeb4_icgraph" id="ad9/dd7/namespace_v_m2_d_a542c22d12fd209fd1fcdfc6aa163aeb4_icgraph">
-<area shape="rect" title="Шаблонная функция вычисления евклидовой нормы вектора или списка" alt="" coords="5,29,108,57"/>
-<area shape="poly" title=" " alt="" coords="72,14,67,10,56,8,47,10,41,14,40,20,43,29,37,28,35,20,37,11,44,5,57,3,69,5,77,14"/>
+<area shape="rect" title="Шаблонная функция вычисления евклидовой нормы вектора или списка" alt="" coords="214,29,316,57"/>
+<area shape="poly" title=" " alt="" coords="294,14,285,10,265,8,246,10,236,15,234,20,238,30,233,28,229,20,233,11,245,5,265,3,286,5,299,14"/>
+<area shape="rect" href="../../d6/d76/class_v_m2_d_1_1_gmres_solver.html#ac7dfbe8d6eb120af401c6ccaf5fe9de1" title=" " alt="" coords="5,21,166,66"/>
+<area shape="poly" title=" " alt="" coords="195,43,166,46,166,41,201,43"/>
 </map>
 </div>
 
@@ -753,17 +755,17 @@ template&lt;typename T&gt; </div>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="../../dc/d6f/_gmres2_d_8h_source.html#l00117">117</a> of file <a class="el" href="../../dc/d6f/_gmres2_d_8h_source.html">Gmres2D.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  118</span>    {</div>
-<div class="line"><span class="lineno">  119</span>        <span class="keywordtype">double</span> <a class="code hl_function" href="#aef3b950603075f7a2d2adfdfc3baccee">norm2</a> = 0;</div>
-<div class="line"><span class="lineno">  120</span><span class="preprocessor">        #ifndef OLD_OMP</span></div>
-<div class="line"><span class="lineno">  121</span><span class="preprocessor">        #pragma omp simd reduction(+:norm2)</span></div>
-<div class="line"><span class="lineno">  122</span><span class="preprocessor">        #endif</span></div>
-<div class="line"><span class="lineno">  123</span>        <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; b.size(); i++)</div>
-<div class="line"><span class="lineno">  124</span>            <a class="code hl_function" href="#aef3b950603075f7a2d2adfdfc3baccee">norm2</a> += (b[i] * b[i]);</div>
-<div class="line"><span class="lineno">  125</span>        <span class="keywordflow">return</span> <a class="code hl_function" href="#aef3b950603075f7a2d2adfdfc3baccee">norm2</a>;</div>
-<div class="line"><span class="lineno">  126</span>    }</div>
-<div class="ttc" id="anamespace_v_m2_d_html_aef3b950603075f7a2d2adfdfc3baccee"><div class="ttname"><a href="#aef3b950603075f7a2d2adfdfc3baccee">VM2D::norm2</a></div><div class="ttdeci">double norm2(const std::vector&lt; T &gt; &amp;b)</div><div class="ttdoc">Шаблонная функция вычисления евклидовой нормы вектора или списка</div><div class="ttdef"><b>Definition</b> <a href="../../dc/d6f/_gmres2_d_8h_source.html#l00117">Gmres2D.h:117</a></div></div>
+<p class="definition">Definition at line <a class="el" href="../../dc/d6f/_gmres2_d_8h_source.html#l00118">118</a> of file <a class="el" href="../../dc/d6f/_gmres2_d_8h_source.html">Gmres2D.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  119</span>    {</div>
+<div class="line"><span class="lineno">  120</span>        <span class="keywordtype">double</span> <a class="code hl_function" href="#aef3b950603075f7a2d2adfdfc3baccee">norm2</a> = 0;</div>
+<div class="line"><span class="lineno">  121</span><span class="preprocessor">        #ifndef OLD_OMP</span></div>
+<div class="line"><span class="lineno">  122</span><span class="preprocessor">        #pragma omp simd reduction(+:norm2)</span></div>
+<div class="line"><span class="lineno">  123</span><span class="preprocessor">        #endif</span></div>
+<div class="line"><span class="lineno">  124</span>        <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; b.size(); i++)</div>
+<div class="line"><span class="lineno">  125</span>            <a class="code hl_function" href="#aef3b950603075f7a2d2adfdfc3baccee">norm2</a> += (b[i] * b[i]);</div>
+<div class="line"><span class="lineno">  126</span>        <span class="keywordflow">return</span> <a class="code hl_function" href="#aef3b950603075f7a2d2adfdfc3baccee">norm2</a>;</div>
+<div class="line"><span class="lineno">  127</span>    }</div>
+<div class="ttc" id="anamespace_v_m2_d_html_aef3b950603075f7a2d2adfdfc3baccee"><div class="ttname"><a href="#aef3b950603075f7a2d2adfdfc3baccee">VM2D::norm2</a></div><div class="ttdeci">double norm2(const std::vector&lt; T &gt; &amp;b)</div><div class="ttdoc">Шаблонная функция вычисления евклидовой нормы вектора или списка</div><div class="ttdef"><b>Definition</b> <a href="../../dc/d6f/_gmres2_d_8h_source.html#l00118">Gmres2D.h:118</a></div></div>
 </div><!-- fragment --><div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -778,8 +780,10 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="../../d9/dd7/namespace_v_m2_d_aef3b950603075f7a2d2adfdfc3baccee_icgraph.png" border="0" usemap="#ad9/dd7/namespace_v_m2_d_aef3b950603075f7a2d2adfdfc3baccee_icgraph" loading="lazy" alt=""/></div>
 <map name="ad9/dd7/namespace_v_m2_d_aef3b950603075f7a2d2adfdfc3baccee_icgraph" id="ad9/dd7/namespace_v_m2_d_aef3b950603075f7a2d2adfdfc3baccee_icgraph">
-<area shape="rect" title="Шаблонная функция вычисления евклидовой нормы вектора или списка" alt="" coords="5,29,116,57"/>
-<area shape="poly" title=" " alt="" coords="77,14,72,10,60,8,50,10,44,14,42,20,45,29,40,28,37,20,40,11,48,5,61,3,74,5,82,14"/>
+<area shape="rect" title="Шаблонная функция вычисления евклидовой нормы вектора или списка" alt="" coords="214,29,324,57"/>
+<area shape="poly" title=" " alt="" coords="298,14,289,10,269,8,250,10,240,15,237,20,242,30,237,28,232,20,236,11,249,5,269,3,291,5,304,14"/>
+<area shape="rect" href="../../d6/d76/class_v_m2_d_1_1_gmres_solver.html#ac7dfbe8d6eb120af401c6ccaf5fe9de1" title=" " alt="" coords="5,21,166,66"/>
+<area shape="poly" title=" " alt="" coords="196,43,166,46,166,41,201,43"/>
 </map>
 </div>
 
@@ -816,18 +820,18 @@ template&lt;typename T&gt; </div>
 
 <p>Шаблонная функция умножения числа на вектор </p>
 
-<p class="definition">Definition at line <a class="el" href="../../dc/d6f/_gmres2_d_8h_source.html#l00131">131</a> of file <a class="el" href="../../dc/d6f/_gmres2_d_8h_source.html">Gmres2D.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  132</span>    {</div>
-<div class="line"><span class="lineno">  133</span>        std::vector&lt;T&gt; c(x);</div>
-<div class="line"><span class="lineno">  134</span>        c.resize(x.size());</div>
-<div class="line"><span class="lineno">  135</span> </div>
-<div class="line"><span class="lineno">  136</span><span class="preprocessor">        #ifndef OLD_OMP</span></div>
-<div class="line"><span class="lineno">  137</span><span class="preprocessor">        #pragma omp simd</span></div>
-<div class="line"><span class="lineno">  138</span><span class="preprocessor">        #endif</span></div>
-<div class="line"><span class="lineno">  139</span>        <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; x.size(); ++i)</div>
-<div class="line"><span class="lineno">  140</span>            c[i] *= lambda;</div>
-<div class="line"><span class="lineno">  141</span>        <span class="keywordflow">return</span> c;</div>
-<div class="line"><span class="lineno">  142</span>    }</div>
+<p class="definition">Definition at line <a class="el" href="../../dc/d6f/_gmres2_d_8h_source.html#l00132">132</a> of file <a class="el" href="../../dc/d6f/_gmres2_d_8h_source.html">Gmres2D.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  133</span>    {</div>
+<div class="line"><span class="lineno">  134</span>        std::vector&lt;T&gt; c(x);</div>
+<div class="line"><span class="lineno">  135</span>        c.resize(x.size());</div>
+<div class="line"><span class="lineno">  136</span> </div>
+<div class="line"><span class="lineno">  137</span><span class="preprocessor">        #ifndef OLD_OMP</span></div>
+<div class="line"><span class="lineno">  138</span><span class="preprocessor">        #pragma omp simd</span></div>
+<div class="line"><span class="lineno">  139</span><span class="preprocessor">        #endif</span></div>
+<div class="line"><span class="lineno">  140</span>        <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; x.size(); ++i)</div>
+<div class="line"><span class="lineno">  141</span>            c[i] *= lambda;</div>
+<div class="line"><span class="lineno">  142</span>        <span class="keywordflow">return</span> c;</div>
+<div class="line"><span class="lineno">  143</span>    }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -844,7 +848,7 @@ template&lt;typename T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="../../d3/d9f/cpu_tree_info_8cpp_source.html#l00744">744</a> of file <a class="el" href="../../d3/d9f/cpu_tree_info_8cpp_source.html">cpuTreeInfo.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="../../d3/d9f/cpu_tree_info_8cpp_source.html#l00879">879</a> of file <a class="el" href="../../d3/d9f/cpu_tree_info_8cpp_source.html">cpuTreeInfo.cpp</a>.</p>
 
 </div>
 </div>

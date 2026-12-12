@@ -27,5 +27,6 @@ var searchData=
   ['rotatey_24',['RotateY',['../dc/d2f/classfmm_1_1_fast_multipole3d.html#afd91ccdd2e877cb4b976fa1e5122474a',1,'fmm::FastMultipole3d']]],
   ['rotatez_25',['RotateZ',['../dc/d2f/classfmm_1_1_fast_multipole3d.html#a64c1d04fbddecf2d8a8c7c27a962ff9b',1,'fmm::FastMultipole3d::RotateZ(const complex_value *a, const std::vector&lt; std::complex&lt; double &gt; &gt; &amp;rotation_exp, complex_value *b)'],['../dc/d2f/classfmm_1_1_fast_multipole3d.html#a02909d8c23f9b8f0c13114e797b65c5f',1,'fmm::FastMultipole3d::RotateZ(complex_value *a, const std::vector&lt; std::complex&lt; double &gt; &gt; &amp;rotation_exp)']]],
   ['rsort_5fparallel_26',['RSort_Parallel',['../d8/d27/namespaceknn_new.html#a27dde53adbbd808d368822d0c6db049a',1,'knnNew']]],
-  ['runconveyer_27',['RunConveyer',['../d1/d71/class_v_mlib_1_1_queue.html#aa0f54c8dcf235163df8bf0a4a691de99',1,'VMlib::Queue']]]
+  ['run_27',['run',['../d3/d01/classnbr_1_1_neighbor_search_c_p_u.html#aa756338078332b094bdcc61f6bfcaee5',1,'nbr::NeighborSearchCPU']]],
+  ['runconveyer_28',['RunConveyer',['../d1/d71/class_v_mlib_1_1_queue.html#aa0f54c8dcf235163df8bf0a4a691de99',1,'VMlib::Queue']]]
 ];

@@ -8,12 +8,14 @@
 <area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="582,183,544,181,544,176,587,183"/>
 <area shape="rect" id="Node000007" href="$df/db0/gamma_circ_8h.html#a9d10c0be3097db5aba3c647479751554" title=" " alt="" coords="422,212,460,240"/>
 <area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="582,211,461,227,460,222,588,210"/>
-<area shape="rect" id="Node000008" href="$d6/db8/class_v_m2_d_1_1_measure_v_p.html#a1d975b5b255c40264f6784f2646d58db" title="Чтение точек, в которых нужно посчитать давление и скорость" alt="" coords="330,264,552,309"/>
-<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="653,216,553,254,517,266,516,261,551,249,648,217"/>
-<area shape="rect" id="Node000009" href="$d6/db8/class_v_m2_d_1_1_measure_v_p.html#aae0da0b275e8ed39dfc747b4dc88a6fc" title=" " alt="" coords="336,332,546,360"/>
-<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="682,221,626,275,591,301,553,323,525,335,524,329,551,319,588,297,623,271,677,223"/>
+<area shape="rect" id="Node000009" href="$d6/db8/class_v_m2_d_1_1_measure_v_p.html#a1d975b5b255c40264f6784f2646d58db" title="Чтение точек, в которых нужно посчитать давление и скорость" alt="" coords="330,264,552,309"/>
+<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="653,216,553,254,517,266,516,261,551,249,648,217"/>
+<area shape="rect" id="Node000010" href="$d6/db8/class_v_m2_d_1_1_measure_v_p.html#aae0da0b275e8ed39dfc747b4dc88a6fc" title=" " alt="" coords="336,332,546,360"/>
+<area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="682,221,626,275,591,301,553,323,525,335,524,329,551,319,588,297,623,271,677,223"/>
 <area shape="rect" id="Node000005" href="$d1/d71/class_v_mlib_1_1_queue.html#ad329e4b98e6336af7f2604c5247074b4" title="Процедура постановка новых задач на отсчет и занятие процессоров" alt="" coords="108,152,282,180"/>
 <area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="320,167,283,169,282,164,325,165"/>
 <area shape="rect" id="Node000006" href="$d1/d0c/_v_m2_d_8cpp.html#a3c04138a5bfe5d72780bb7e82a18e627" title=" " alt="" coords="5,152,60,180"/>
 <area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="90,168,62,169,59,164,94,165"/>
+<area shape="rect" id="Node000008" href="$d0/d75/class_v_m2_d_1_1_gpu.html#ab86a1619455663871deaf60427112623" title="Конструктор" alt="" coords="131,212,259,240"/>
+<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="404,227,260,229,259,224,409,225"/>
 </map>

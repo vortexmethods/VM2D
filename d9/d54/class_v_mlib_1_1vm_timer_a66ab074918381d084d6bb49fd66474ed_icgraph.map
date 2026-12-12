@@ -1,44 +1,47 @@
 <map id="VMlib::vmTimer::vmTimer" name="VMlib::vmTimer::vmTimer">
-<area shape="rect" id="Node000001" title=" " alt="" coords="577,243,769,270"/>
-<area shape="poly" id="edge1_Node000001_Node000001" title=" " alt="" coords="713,228,700,224,673,221,648,223,634,228,630,233,637,243,631,242,625,234,630,224,647,218,673,216,702,218,719,227"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="577,260,769,288"/>
+<area shape="poly" id="edge1_Node000001_Node000001" title=" " alt="" coords="713,245,700,241,673,239,648,241,634,245,630,251,637,260,631,259,625,251,630,241,647,235,673,233,702,236,719,244"/>
 <area shape="rect" id="Node000002" href="$d9/d54/class_v_mlib_1_1vm_timer.html#ab266be5cd438564ed5f52e7ecaf51938" title=" " alt="" coords="330,117,529,145"/>
-<area shape="poly" id="edge2_Node000001_Node000002" title=" " alt="" coords="641,233,591,197,528,160,497,148,496,143,530,155,594,192,646,232"/>
+<area shape="poly" id="edge2_Node000001_Node000002" title=" " alt="" coords="645,249,594,204,562,181,528,160,499,148,498,143,530,155,565,176,597,200,650,249"/>
 <area shape="rect" id="Node000003" href="$d9/d54/class_v_mlib_1_1vm_timer.html#a9e9876b8af44c612985703e61a8fb670" title="Сброс счетчика времени" alt="" coords="346,169,512,197"/>
-<area shape="poly" id="edge3_Node000001_Node000003" title=" " alt="" coords="607,238,478,200,478,195,612,237"/>
-<area shape="rect" id="Node000008" href="$d9/d54/class_v_mlib_1_1vm_timer.html#a9a2edffcbf01cfab7f70422ce60391be" title="Запуск (первый или повторный) счетчика времени" alt="" coords="348,277,511,305"/>
-<area shape="poly" id="edge8_Node000001_Node000008" title=" " alt="" coords="559,273,512,282,510,277,564,271"/>
-<area shape="rect" id="Node000015" href="$d9/d54/class_v_mlib_1_1vm_timer.html#a320206c4467fa80d013de7a8d9fde1d5" title="Останов работающего счетчика времени" alt="" coords="349,331,510,358"/>
-<area shape="poly" id="edge18_Node000001_Node000015" title=" " alt="" coords="624,278,530,319,487,333,485,328,528,314,629,276"/>
+<area shape="poly" id="edge3_Node000001_Node000003" title=" " alt="" coords="617,255,469,200,469,195,622,253"/>
+<area shape="rect" id="Node000008" href="$d9/d54/class_v_mlib_1_1vm_timer.html#a9a2edffcbf01cfab7f70422ce60391be" title="Запуск (первый или повторный) счетчика времени" alt="" coords="348,341,511,369"/>
+<area shape="poly" id="edge8_Node000001_Node000008" title=" " alt="" coords="613,294,475,343,472,338,617,291"/>
+<area shape="rect" id="Node000016" href="$d9/d54/class_v_mlib_1_1vm_timer.html#a320206c4467fa80d013de7a8d9fde1d5" title="Останов работающего счетчика времени" alt="" coords="349,393,510,421"/>
+<area shape="poly" id="edge19_Node000001_Node000016" title=" " alt="" coords="648,297,595,342,530,383,499,395,496,390,528,378,592,338,643,300"/>
 <area shape="rect" id="Node000004" href="$d9/d54/class_v_mlib_1_1vm_timer.html#a6856c50fa00ec9e83ca081473cd8b76a" title="Конструктор, принимающий на вход имя счетчика" alt="" coords="47,5,240,33"/>
 <area shape="poly" id="edge4_Node000003_Node000004" title=" " alt="" coords="333,162,328,158,315,144,308,130,304,100,299,72,292,59,280,47,261,35,241,27,239,22,263,30,283,42,296,56,304,70,309,99,313,128,320,141,331,155,338,161"/>
 <area shape="rect" id="Node000005" href="$d4/d32/class_v_m2_d_1_1_velocity_barnes_hut.html#ad7e13c2e25b9cc9bc4e25d1dc26ed294" title="Вычисление конвективных скоростей и радиусов вихревых доменов в заданном наборе точек от следа" alt="" coords="5,57,282,102"/>
 <area shape="poly" id="edge5_Node000003_Node000005" title=" " alt="" coords="342,164,328,159,313,148,304,137,294,126,280,116,256,105,254,100,283,112,298,122,308,133,317,144,331,154,347,163"/>
 <area shape="rect" id="Node000006" href="$dd/d7e/class_v_m2_d_1_1_cpu_tree_info.html#a28d495c4dfbe9e15c363503712e9a9de" title=" " alt="" coords="67,126,220,171"/>
-<area shape="poly" id="edge6_Node000003_Node000006" title=" " alt="" coords="328,173,221,160,220,155,333,170"/>
-<area shape="rect" id="Node000007" href="$dd/d7e/class_v_m2_d_1_1_cpu_tree_info.html#a168acfd0f0271f267e0d9cc5388b7681" title=" " alt="" coords="59,196,228,240"/>
+<area shape="poly" id="edge6_Node000003_Node000006" title=" " alt="" coords="328,173,222,160,220,155,333,170"/>
+<area shape="rect" id="Node000007" href="$dd/d7e/class_v_m2_d_1_1_cpu_tree_info.html#ad85c82f7aff29d1c0e594122ec103c6f" title=" " alt="" coords="59,196,228,240"/>
 <area shape="poly" id="edge7_Node000003_Node000007" title=" " alt="" coords="329,197,230,210,227,205,333,193"/>
-<area shape="poly" id="edge11_Node000008_Node000005" title=" " alt="" coords="392,269,359,243,328,210,313,183,306,159,298,137,280,116,264,105,263,100,283,112,303,135,311,158,317,181,332,207,363,239,397,268"/>
-<area shape="poly" id="edge15_Node000008_Node000006" title=" " alt="" coords="399,268,347,226,315,204,281,186,221,165,220,160,283,181,317,200,350,222,405,267"/>
-<area shape="poly" id="edge16_Node000008_Node000007" title=" " alt="" coords="357,274,281,255,229,241,227,236,282,250,361,272"/>
-<area shape="rect" id="Node000009" href="$dd/d7e/class_v_m2_d_1_1_cpu_tree_info.html#a48305b940dfdf549177fea73a071ad58" title=" " alt="" coords="67,265,220,310"/>
-<area shape="poly" id="edge9_Node000008_Node000009" title=" " alt="" coords="330,291,221,291,219,286,334,288"/>
-<area shape="rect" id="Node000010" href="$d7/dfe/class_v_m2_d_1_1_velocity.html#a0b291203937525a05b8854f55bc269d8" title="Вычисление конвективных скоростей вихрей и виртуальных вихрей в вихревом следе, а также в точках wake..." alt="" coords="35,333,252,361"/>
-<area shape="poly" id="edge10_Node000008_Node000010" title=" " alt="" coords="344,310,282,324,226,335,224,330,281,319,348,307"/>
-<area shape="rect" id="Node000011" href="$d9/dcc/class_v_m2_d_1_1_velocity_biot_savart.html#a0643eb95fff58c7587be23bff59d8165" title="Вычисление конвективных скоростей и радиусов вихревых доменов в заданном наборе точек от следа" alt="" coords="5,385,282,430"/>
-<area shape="poly" id="edge12_Node000008_Node000011" title=" " alt="" coords="343,313,331,321,317,334,308,347,299,361,283,375,260,386,257,382,280,370,295,358,304,345,313,331,328,317,347,310"/>
-<area shape="rect" id="Node000012" href="$dd/d7e/class_v_m2_d_1_1_cpu_tree_info.html#a55d27a90e98a1b4dd65b0a11ca562cfb" title=" " alt="" coords="27,454,260,515"/>
-<area shape="poly" id="edge13_Node000008_Node000012" title=" " alt="" coords="336,315,332,321,319,336,312,350,308,381,304,412,297,428,283,444,261,460,258,456,280,440,292,425,299,411,303,380,307,349,315,333,328,317,340,311"/>
-<area shape="rect" id="Node000013" href="$dd/d7e/class_v_m2_d_1_1_cpu_tree_info.html#a6448053881bf344524410b5efa617d83" title=" " alt="" coords="28,539,259,601"/>
-<area shape="poly" id="edge14_Node000008_Node000013" title=" " alt="" coords="334,316,332,321,314,346,306,371,305,397,308,423,311,449,310,475,302,502,284,529,260,547,257,543,280,525,297,500,305,475,305,449,303,423,300,397,301,370,309,344,328,317,337,312"/>
-<area shape="rect" id="Node000014" href="$dd/d7e/class_v_m2_d_1_1_cpu_tree_info.html#a57f9209e714d574bfc470659b4f8de83" title=" " alt="" coords="67,625,220,670"/>
-<area shape="poly" id="edge17_Node000008_Node000014" title=" " alt="" coords="333,316,332,321,308,357,300,393,302,429,309,466,316,503,317,540,308,577,284,614,255,635,221,646,220,641,253,630,280,611,303,575,312,539,310,503,304,467,297,430,295,393,304,355,328,317,336,312"/>
-<area shape="poly" id="edge21_Node000015_Node000005" title=" " alt="" coords="333,322,328,318,310,292,302,266,301,240,303,215,306,189,305,164,297,140,280,116,267,104,266,99,284,112,302,138,310,163,311,189,309,215,306,240,307,265,314,290,332,315,338,322"/>
-<area shape="poly" id="edge25_Node000015_Node000006" title=" " alt="" coords="335,323,328,318,314,302,307,284,303,250,300,216,293,201,280,185,252,167,222,157,220,152,254,163,283,181,298,198,305,215,309,249,312,283,319,299,332,315,340,323"/>
-<area shape="poly" id="edge26_Node000015_Node000007" title=" " alt="" coords="340,324,328,319,312,302,303,286,295,270,280,255,255,241,229,232,227,227,257,236,283,250,300,266,308,283,316,299,331,314,345,324"/>
-<area shape="poly" id="edge19_Node000015_Node000009" title=" " alt="" coords="339,328,221,305,220,300,344,326"/>
-<area shape="poly" id="edge20_Node000015_Node000010" title=" " alt="" coords="331,347,253,349,251,344,336,344"/>
-<area shape="poly" id="edge22_Node000015_Node000011" title=" " alt="" coords="346,364,250,387,248,382,350,361"/>
-<area shape="poly" id="edge23_Node000015_Node000012" title=" " alt="" coords="396,370,347,408,283,444,257,455,254,451,280,439,344,403,400,366"/>
-<area shape="poly" id="edge24_Node000015_Node000013" title=" " alt="" coords="415,370,394,409,364,451,326,493,283,529,261,542,258,538,280,525,323,489,360,447,389,406,411,374"/>
-<area shape="poly" id="edge27_Node000015_Node000014" title=" " alt="" coords="422,371,406,426,378,491,338,558,312,588,283,615,254,632,221,642,220,637,251,627,280,610,308,585,333,555,373,489,401,424,419,375"/>
+<area shape="poly" id="edge11_Node000008_Node000005" title=" " alt="" coords="406,329,327,210,315,182,308,158,299,137,280,116,264,105,263,100,283,112,304,134,313,156,320,180,332,207,412,328"/>
+<area shape="poly" id="edge16_Node000008_Node000006" title=" " alt="" coords="410,328,388,296,359,257,322,218,280,185,251,171,222,161,220,157,253,166,283,181,326,214,363,253,393,293,415,328"/>
+<area shape="poly" id="edge17_Node000008_Node000007" title=" " alt="" coords="398,332,346,293,281,255,229,236,227,231,283,250,349,289,403,331"/>
+<area shape="rect" id="Node000009" href="$dd/d7e/class_v_m2_d_1_1_cpu_tree_info.html#a48305b940dfdf549177fea73a071ad58" title=" " alt="" coords="67,574,220,619"/>
+<area shape="poly" id="edge9_Node000008_Node000009" title=" " alt="" coords="333,379,332,384,316,405,308,427,309,472,310,495,308,518,301,541,284,564,254,583,222,594,219,589,252,579,280,560,296,539,303,517,305,495,303,472,303,426,311,403,328,380,337,375"/>
+<area shape="rect" id="Node000010" href="$d7/dfe/class_v_m2_d_1_1_velocity.html#a0b291203937525a05b8854f55bc269d8" title="Вычисление конвективных скоростей вихрей и виртуальных вихрей в вихревом следе, а также в точках wake..." alt="" coords="35,643,252,670"/>
+<area shape="poly" id="edge10_Node000008_Node000010" title=" " alt="" coords="333,379,332,384,311,414,304,445,305,476,310,507,314,539,315,571,306,602,283,633,253,652,251,648,280,629,301,600,310,570,309,539,304,508,299,476,298,444,306,412,328,380,337,375"/>
+<area shape="rect" id="Node000011" href="$d9/dcc/class_v_m2_d_1_1_velocity_biot_savart.html#a0643eb95fff58c7587be23bff59d8165" title="Вычисление конвективных скоростей и радиусов вихревых доменов в заданном наборе точек от следа" alt="" coords="5,694,282,739"/>
+<area shape="poly" id="edge12_Node000008_Node000011" title=" " alt="" coords="333,379,332,384,317,402,308,420,300,457,301,494,309,532,316,569,318,607,309,645,298,665,284,684,269,696,267,691,280,680,294,662,304,644,312,607,310,570,303,533,296,495,294,457,303,419,313,399,328,380,336,375"/>
+<area shape="rect" id="Node000012" href="$dd/d7e/class_v_m2_d_1_1_cpu_tree_info.html#a55d27a90e98a1b4dd65b0a11ca562cfb" title=" " alt="" coords="27,264,260,326"/>
+<area shape="poly" id="edge13_Node000008_Node000012" title=" " alt="" coords="343,339,261,322,259,317,347,336"/>
+<area shape="rect" id="Node000013" href="$dd/d7e/class_v_m2_d_1_1_cpu_tree_info.html#a6448053881bf344524410b5efa617d83" title=" " alt="" coords="28,350,259,411"/>
+<area shape="poly" id="edge14_Node000008_Node000013" title=" " alt="" coords="330,365,260,373,258,368,334,362"/>
+<area shape="rect" id="Node000014" href="$d6/d76/class_v_m2_d_1_1_gmres_solver.html#ac7dfbe8d6eb120af401c6ccaf5fe9de1" title=" " alt="" coords="63,436,224,480"/>
+<area shape="poly" id="edge15_Node000008_Node000014" title=" " alt="" coords="343,376,331,384,317,394,308,404,298,415,283,426,226,447,223,442,280,421,294,411,304,401,313,390,328,380,347,373"/>
+<area shape="rect" id="Node000015" href="$dd/d7e/class_v_m2_d_1_1_cpu_tree_info.html#a57f9209e714d574bfc470659b4f8de83" title=" " alt="" coords="67,505,220,550"/>
+<area shape="poly" id="edge18_Node000008_Node000015" title=" " alt="" coords="334,379,331,384,320,397,313,410,308,438,303,466,296,481,283,495,254,513,222,523,219,518,252,508,280,490,292,478,298,465,303,437,308,408,315,394,328,380,338,375"/>
+<area shape="poly" id="edge22_Node000016_Node000005" title=" " alt="" coords="333,386,328,382,305,348,297,314,298,280,303,246,309,213,310,180,302,148,280,116,268,105,267,99,284,112,306,146,315,180,314,214,309,247,303,281,302,313,310,346,332,379,338,386"/>
+<area shape="poly" id="edge27_Node000016_Node000006" title=" " alt="" coords="333,386,328,382,310,357,302,332,301,306,303,281,305,257,304,232,297,209,280,185,252,166,222,155,220,151,255,161,284,181,302,206,310,232,311,257,309,282,306,307,307,331,315,355,332,379,338,386"/>
+<area shape="poly" id="edge28_Node000016_Node000007" title=" " alt="" coords="333,386,328,382,314,366,307,350,303,317,299,285,293,269,280,255,255,238,229,228,227,223,258,234,283,250,297,267,305,283,308,316,312,348,319,364,332,379,338,385"/>
+<area shape="poly" id="edge20_Node000016_Node000009" title=" " alt="" coords="412,432,360,500,324,535,283,564,253,578,222,588,219,583,251,573,280,560,320,531,356,497,408,435"/>
+<area shape="poly" id="edge21_Node000016_Node000010" title=" " alt="" coords="420,433,402,481,372,535,333,589,309,613,283,633,253,648,251,643,280,629,306,609,329,585,368,532,397,479,416,437"/>
+<area shape="poly" id="edge23_Node000016_Node000011" title=" " alt="" coords="423,434,407,490,379,557,338,626,313,657,283,684,264,696,262,691,280,680,309,653,334,622,374,555,402,488,419,438"/>
+<area shape="poly" id="edge24_Node000016_Node000012" title=" " alt="" coords="342,388,328,383,313,372,304,361,294,350,280,340,259,329,258,324,283,336,298,347,308,358,317,368,331,378,347,387"/>
+<area shape="poly" id="edge25_Node000016_Node000013" title=" " alt="" coords="331,400,260,394,258,389,335,397"/>
+<area shape="poly" id="edge26_Node000016_Node000014" title=" " alt="" coords="331,426,225,446,223,441,335,422"/>
+<area shape="poly" id="edge29_Node000016_Node000015" title=" " alt="" coords="393,432,344,464,283,495,222,514,219,510,281,490,342,460,397,428"/>
 </map>

@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['interactiontype_0',['InteractionType',['../db/d0f/namespacefmm.html#affc43cbd6d2ab30c2b4ee589b502fc7f',1,'fmm']]]
+  ['criterion_0',['Criterion',['../d5/d05/namespacenbr.html#a677891291cd1b08d9f5e5c9992e9144e',1,'nbr']]]
 ];

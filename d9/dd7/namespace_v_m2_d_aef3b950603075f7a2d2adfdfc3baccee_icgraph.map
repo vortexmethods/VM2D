@@ -1,4 +1,6 @@
 <map id="VM2D::norm2" name="VM2D::norm2">
-<area shape="rect" id="Node000001" title="Шаблонная функция вычисления евклидовой нормы вектора или списка" alt="" coords="5,29,116,57"/>
-<area shape="poly" id="edge1_Node000001_Node000001" title=" " alt="" coords="77,14,72,10,60,8,50,10,44,14,42,20,45,29,40,28,37,20,40,11,48,5,61,3,74,5,82,14"/>
+<area shape="rect" id="Node000001" title="Шаблонная функция вычисления евклидовой нормы вектора или списка" alt="" coords="214,29,324,57"/>
+<area shape="poly" id="edge2_Node000001_Node000001" title=" " alt="" coords="298,14,289,10,269,8,250,10,240,15,237,20,242,30,237,28,232,20,236,11,249,5,269,3,291,5,304,14"/>
+<area shape="rect" id="Node000002" href="$d6/d76/class_v_m2_d_1_1_gmres_solver.html#ac7dfbe8d6eb120af401c6ccaf5fe9de1" title=" " alt="" coords="5,21,166,66"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="196,43,166,46,166,41,201,43"/>
 </map>

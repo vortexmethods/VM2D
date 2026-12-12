@@ -1,5 +1,7 @@
 <map id="VM2D::Velocity::CalcVeloToWakeVP" name="VM2D::Velocity::CalcVeloToWakeVP">
-<area shape="rect" id="Node000001" title="Вычисление скоростей в точках wakeVP." alt="" coords="5,5,189,50"/>
-<area shape="rect" id="Node000002" href="$d7/dfe/class_v_m2_d_1_1_velocity.html#a4582d8fa871656d4bd81055cacd95abc" title="Вычисление конвективных скоростей и радиусов вихревых доменов в заданном наборе точек от следа" alt="" coords="237,5,444,50"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="189,25,224,27,218,28,189,30"/>
+<area shape="rect" id="Node000001" title="Вычисление скоростей в точках wakeVP." alt="" coords="5,40,189,85"/>
+<area shape="rect" id="Node000002" href="$d7/dfe/class_v_m2_d_1_1_velocity.html#a4582d8fa871656d4bd81055cacd95abc" title="Вычисление конвективных скоростей и радиусов вихревых доменов в заданном наборе точек от следа" alt="" coords="241,5,448,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="189,47,228,44,223,45,190,52"/>
+<area shape="rect" id="Node000003" href="$d7/dfe/class_v_m2_d_1_1_velocity.html#aa29f9241b7d695957c67f42564f207c6" title="FAST: Вычисление конвективных скоростей в заданном наборе точек от слоев вихрей и источников" alt="" coords="237,75,453,119"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="189,73,224,79,218,80,189,78"/>
 </map>

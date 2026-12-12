@@ -1,5 +1,7 @@
 <map id="VMlib::numvector::kcross" name="VMlib::numvector::kcross">
-<area shape="rect" id="Node000001" title="Геометрический поворот двумерного вектора на 90 градусов" alt="" coords="214,14,400,42"/>
-<area shape="rect" id="Node000002" href="$d6/d76/class_v_m2_d_1_1_gmres_solver.html#a99ec18388a3e5830fc358382cdab4f03" title=" " alt="" coords="5,5,166,50"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="195,28,166,30,166,25,201,27"/>
+<area shape="rect" id="Node000001" title="Геометрический поворот двумерного вектора на 90 градусов" alt="" coords="422,14,608,42"/>
+<area shape="rect" id="Node000002" href="$d6/d76/class_v_m2_d_1_1_gmres_solver.html#a99ec18388a3e5830fc358382cdab4f03" title=" " alt="" coords="214,5,374,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="404,28,374,30,374,25,409,28"/>
+<area shape="rect" id="Node000003" href="$d6/d76/class_v_m2_d_1_1_gmres_solver.html#ac7dfbe8d6eb120af401c6ccaf5fe9de1" title=" " alt="" coords="5,5,166,50"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="196,28,166,30,166,25,201,27"/>
 </map>

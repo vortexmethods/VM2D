@@ -23,12 +23,13 @@ var searchData=
   ['timerslaesolve_20',['timerSlaeSolve',['../d3/d00/class_v_m2_d_1_1_world2_d.html#af530a4941befb4f22bfb8ba66324f994',1,'VM2D::World2D']]],
   ['timestart_21',['timeStart',['../d8/da2/struct_v_mlib_1_1_time_discretization_properties.html#a5695c72350b2c4765246392d6d365234',1,'VMlib::TimeDiscretizationProperties']]],
   ['timestop_22',['timeStop',['../d8/da2/struct_v_mlib_1_1_time_discretization_properties.html#aebcf24acd2c3bc87d6710a9f1831c028',1,'VMlib::TimeDiscretizationProperties']]],
-  ['totallen_23',['totalLen',['../d4/dac/struct_v_mlib_1_1par_prop.html#aea57f6a94f6abba5ee43690cb8796dbe',1,'VMlib::parProp']]],
-  ['totalvsize_24',['totalVsize',['../d6/d76/class_v_m2_d_1_1_gmres_solver.html#a68368ead2246ad819fd37b3fcc610ae5',1,'VM2D::GmresSolver']]],
-  ['tree_25',['tree',['../de/d4c/classfmm_1_1_fast_multipole.html#a89d0db459a57a7534b7e866bafde7c75',1,'fmm::FastMultipole::tree'],['../dc/d2f/classfmm_1_1_fast_multipole3d.html#ac9c54c31465f47d2712e67396c1e98c3',1,'fmm::FastMultipole3d::tree']]],
-  ['tree_5fdepth_26',['tree_depth',['../de/d6a/classfmm_1_1_morton_tree.html#a63a95db0f6b9ffb95f12166e664f5a61',1,'fmm::MortonTree::tree_depth'],['../de/d4c/classfmm_1_1_fast_multipole.html#af62becd1491b47e016d068f9169712c5',1,'fmm::FastMultipole::tree_depth'],['../dc/d2f/classfmm_1_1_fast_multipole3d.html#a2a2c903d66de02aa94547a4da6d34e14',1,'fmm::FastMultipole3d::tree_depth']]],
-  ['treetype_27',['treeType',['../dd/d7e/class_v_m2_d_1_1_cpu_tree_info.html#a659ae418db9d9bf557627844719ac79e',1,'VM2D::CpuTreeInfo']]],
-  ['twopowcodelengthvar_28',['twoPowCodeLengthVar',['../d8/d27/namespaceknn_new.html#a9efb3a651ceb85360016dafd21217c51',1,'knnNew']]],
-  ['type_29',['type',['../dc/d31/struct_v_mlib_1_1_geom_point.html#a091af4236177f859b26734ec5e9127fa',1,'VMlib::GeomPoint::type'],['../d1/deb/struct_geom_point.html#a091af4236177f859b26734ec5e9127fa',1,'GeomPoint::type']]],
-  ['typeaccel_30',['typeAccel',['../d1/d4b/struct_v_m2_d_1_1_physical_properties.html#a09aef6a9db40dea083484d0d5e24c71e',1,'VM2D::PhysicalProperties']]]
+  ['total_23',['total',['../d6/d51/structnbr_1_1_neighbor_view.html#ad12e87292f7d49f9f9e15f0051820ad5',1,'nbr::NeighborView']]],
+  ['totallen_24',['totalLen',['../d4/dac/struct_v_mlib_1_1par_prop.html#aea57f6a94f6abba5ee43690cb8796dbe',1,'VMlib::parProp']]],
+  ['totalvsize_25',['totalVsize',['../d6/d76/class_v_m2_d_1_1_gmres_solver.html#a68368ead2246ad819fd37b3fcc610ae5',1,'VM2D::GmresSolver']]],
+  ['tree_26',['tree',['../de/d4c/classfmm_1_1_fast_multipole.html#a89d0db459a57a7534b7e866bafde7c75',1,'fmm::FastMultipole::tree'],['../dc/d2f/classfmm_1_1_fast_multipole3d.html#ac9c54c31465f47d2712e67396c1e98c3',1,'fmm::FastMultipole3d::tree']]],
+  ['tree_5fdepth_27',['tree_depth',['../de/d6a/classfmm_1_1_morton_tree.html#a63a95db0f6b9ffb95f12166e664f5a61',1,'fmm::MortonTree::tree_depth'],['../de/d4c/classfmm_1_1_fast_multipole.html#af62becd1491b47e016d068f9169712c5',1,'fmm::FastMultipole::tree_depth'],['../dc/d2f/classfmm_1_1_fast_multipole3d.html#a2a2c903d66de02aa94547a4da6d34e14',1,'fmm::FastMultipole3d::tree_depth']]],
+  ['treetype_28',['treeType',['../dd/d7e/class_v_m2_d_1_1_cpu_tree_info.html#a659ae418db9d9bf557627844719ac79e',1,'VM2D::CpuTreeInfo']]],
+  ['twopowcodelengthvar_29',['twoPowCodeLengthVar',['../d8/d27/namespaceknn_new.html#a9efb3a651ceb85360016dafd21217c51',1,'knnNew']]],
+  ['type_30',['type',['../dc/d31/struct_v_mlib_1_1_geom_point.html#a091af4236177f859b26734ec5e9127fa',1,'VMlib::GeomPoint::type'],['../d1/deb/struct_geom_point.html#a091af4236177f859b26734ec5e9127fa',1,'GeomPoint::type']]],
+  ['typeaccel_31',['typeAccel',['../d1/d4b/struct_v_m2_d_1_1_physical_properties.html#a09aef6a9db40dea083484d0d5e24c71e',1,'VM2D::PhysicalProperties']]]
 ];

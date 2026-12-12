@@ -2,8 +2,8 @@
 <area shape="rect" id="Node000001" title="Вычисление третьей компоненты векторного произведения" alt="" coords="758,428,867,455"/>
 <area shape="rect" id="Node000002" href="$dd/d9a/namespace_v_mlib.html#ac0d8bad43faeeb030657e096b22aa587" title="Вспомогательная функция вычисления угла между векторами" alt="" coords="602,540,705,567"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="777,466,677,541,673,537,781,463"/>
-<area shape="rect" id="Node000018" href="$dd/d9a/namespace_v_mlib.html#ae84f073460aa989e218760a09e2be53f" title="Вспомогательная функция вычисления величины ." alt="" coords="597,277,710,305"/>
-<area shape="poly" id="edge17_Node000001_Node000018" title=" " alt="" coords="783,417,669,308,670,302,788,416"/>
+<area shape="rect" id="Node000019" href="$dd/d9a/namespace_v_mlib.html#ae84f073460aa989e218760a09e2be53f" title="Вспомогательная функция вычисления величины ." alt="" coords="597,277,710,305"/>
+<area shape="poly" id="edge18_Node000001_Node000019" title=" " alt="" coords="783,417,669,308,670,302,788,416"/>
 <area shape="rect" id="Node000003" href="$da/da5/class_v_m2_d_1_1_boundary_lin_layer_aver.html#ac30d2d3edc235e7b820c74f5b5f1ef11" title="Вычисление конвективных скоростей в наборе точек, вызываемых наличием слоев вихрей и источников на пр..." alt="" coords="296,299,528,360"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="641,525,627,491,607,451,581,410,547,376,529,362,528,357,551,371,585,407,612,448,632,489,646,526"/>
 <area shape="rect" id="Node000004" href="$df/dde/class_v_m2_d_1_1_boundary_vortex_colloc_n.html#ae692f9338a5fa776245dd9a0fb365a41" title="Вычисление конвективных скоростей в наборе точек, вызываемых наличием слоев вихрей и источников на пр..." alt="" coords="291,949,533,1011"/>
@@ -34,12 +34,14 @@
 <area shape="poly" id="edge16_Node000002_Node000017" title=" " alt="" coords="647,523,639,473,621,410,592,344,572,315,547,289,521,272,493,262,492,257,524,267,551,285,576,311,596,342,626,408,644,472,652,525"/>
 <area shape="rect" id="Node000008" href="$d2/d0a/class_v_m2_d_1_1_boundary_const_layer_aver.html#aa4666241d2356a86266e68acb8e3d13d" title="Вычисление конвективных скоростей в наборе точек, вызываемых наличием слоев вихрей и источников на пр..." alt="" coords="5,1071,227,1132"/>
 <area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="315,1102,227,1104,227,1099,320,1101"/>
-<area shape="poly" id="edge18_Node000018_Node000003" title=" " alt="" coords="580,304,530,313,527,309,584,301"/>
-<area shape="poly" id="edge19_Node000018_Node000005" title=" " alt="" coords="626,317,594,348,550,375,521,385,491,393,488,388,519,380,548,370,591,343,630,313"/>
-<area shape="poly" id="edge20_Node000018_Node000010" title=" " alt="" coords="639,316,604,374,579,402,551,426,530,439,526,435,547,422,575,398,600,370,636,321"/>
-<area shape="poly" id="edge21_Node000018_Node000012" title=" " alt="" coords="637,263,602,206,577,176,547,150,529,139,527,134,551,146,581,172,606,203,642,263"/>
-<area shape="poly" id="edge23_Node000018_Node000016" title=" " alt="" coords="622,267,588,243,548,220,520,208,518,203,550,215,591,239,627,266"/>
-<area shape="poly" id="edge24_Node000018_Node000017" title=" " alt="" coords="579,281,493,267,491,262,584,278"/>
-<area shape="rect" id="Node000019" href="$da/da5/class_v_m2_d_1_1_boundary_lin_layer_aver.html#afe2548325e897169755da7f2fdb7018c" title="Вычисление влияния вихревых слоев (свободный + присоединенный) конкретной прямолинейной панели на вих..." alt="" coords="293,5,530,67"/>
-<area shape="poly" id="edge22_Node000018_Node000019" title=" " alt="" coords="643,262,632,222,612,173,585,123,547,81,531,68,530,63,551,77,589,120,617,171,637,220,649,262"/>
+<area shape="rect" id="Node000018" href="$d6/d76/class_v_m2_d_1_1_gmres_solver.html#ac7dfbe8d6eb120af401c6ccaf5fe9de1" title=" " alt="" coords="36,230,196,274"/>
+<area shape="poly" id="edge17_Node000017_Node000018" title=" " alt="" coords="314,254,198,254,195,250,318,250"/>
+<area shape="poly" id="edge19_Node000019_Node000003" title=" " alt="" coords="580,304,530,313,527,309,584,301"/>
+<area shape="poly" id="edge20_Node000019_Node000005" title=" " alt="" coords="626,317,594,348,550,375,521,385,491,393,488,388,519,380,548,370,591,343,630,313"/>
+<area shape="poly" id="edge21_Node000019_Node000010" title=" " alt="" coords="639,316,604,374,579,402,551,426,530,439,526,435,547,422,575,398,600,370,636,321"/>
+<area shape="poly" id="edge22_Node000019_Node000012" title=" " alt="" coords="637,263,602,206,577,176,547,150,529,139,527,134,551,146,581,172,606,203,642,263"/>
+<area shape="poly" id="edge24_Node000019_Node000016" title=" " alt="" coords="622,267,588,243,548,220,520,208,518,203,550,215,591,239,627,266"/>
+<area shape="poly" id="edge25_Node000019_Node000017" title=" " alt="" coords="579,281,493,267,491,262,584,278"/>
+<area shape="rect" id="Node000020" href="$da/da5/class_v_m2_d_1_1_boundary_lin_layer_aver.html#afe2548325e897169755da7f2fdb7018c" title="Вычисление влияния вихревых слоев (свободный + присоединенный) конкретной прямолинейной панели на вих..." alt="" coords="293,5,530,67"/>
+<area shape="poly" id="edge23_Node000019_Node000020" title=" " alt="" coords="643,262,632,222,612,173,585,123,547,81,531,68,530,63,551,77,589,120,617,171,637,220,649,262"/>
 </map>

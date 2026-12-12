@@ -1,18 +1,15 @@
 var searchData=
 [
-  ['pairint_0',['PairInt',['../d5/dd4/class_pair_int.html',1,'PairInt'],['../dc/d31/class_v_mlib_1_1_pair_int.html',1,'VMlib::PairInt']]],
-  ['parallel_1',['Parallel',['../dd/de1/class_v_mlib_1_1_parallel.html',1,'VMlib']]],
-  ['parprop_2',['parProp',['../d4/dac/struct_v_mlib_1_1par_prop.html',1,'VMlib']]],
-  ['particle_3',['particle',['../db/d0d/structfmm_1_1particle.html',1,'fmm']]],
-  ['particle_3c_20point2d_2c_20double_20_3e_4',['particle&lt; point2d, double &gt;',['../db/d0d/structfmm_1_1particle.html',1,'fmm']]],
-  ['particle_3c_20point3d_2c_20double_20_3e_5',['particle&lt; point3d, double &gt;',['../db/d0d/structfmm_1_1particle.html',1,'fmm']]],
-  ['particle_3c_20point3d_2c_20point3d_20_3e_6',['particle&lt; point3d, point3d &gt;',['../db/d0d/structfmm_1_1particle.html',1,'fmm']]],
-  ['particle_3c_20vector3d_2c_20value_20_3e_7',['particle&lt; Vector3d, value &gt;',['../db/d0d/structfmm_1_1particle.html',1,'fmm']]],
-  ['passport_8',['Passport',['../d2/d15/class_v_m2_d_1_1_passport.html',1,'VM2D']]],
-  ['passportgen_9',['PassportGen',['../d9/d9a/class_v_mlib_1_1_passport_gen.html',1,'VMlib']]],
-  ['physicalproperties_10',['PhysicalProperties',['../d1/d4b/struct_v_m2_d_1_1_physical_properties.html',1,'VM2D']]],
-  ['point2d_11',['Point2D',['../d1/d1d/class_point2_d.html',1,'Point2D'],['../da/dd5/class_v_mlib_1_1_point2_d.html',1,'VMlib::Point2D']]],
-  ['point2df_12',['Point2Df',['../de/d2e/class_point2_df.html',1,'Point2Df'],['../d0/df2/class_v_mlib_1_1_point2_df.html',1,'VMlib::Point2Df']]],
-  ['point4d_13',['Point4D',['../d5/dd3/class_point4_d.html',1,'Point4D'],['../d6/d90/class_v_mlib_1_1_point4_d.html',1,'VMlib::Point4D']]],
-  ['preprocessor_14',['Preprocessor',['../da/d46/class_v_mlib_1_1_preprocessor.html',1,'VMlib']]]
+  ['nbbox_0',['NbBox',['../de/dfb/struct_v_m2_d_1_1_nb_box.html',1,'VM2D']]],
+  ['neighborsearchcpu_1',['NeighborSearchCPU',['../d3/d01/classnbr_1_1_neighbor_search_c_p_u.html',1,'nbr']]],
+  ['neighbortree_2',['NeighborTree',['../d3/d36/class_v_m2_d_1_1_neighbor_tree.html',1,'VM2D']]],
+  ['neighborview_3',['NeighborView',['../d6/d51/structnbr_1_1_neighbor_view.html',1,'nbr']]],
+  ['numericalschemes_4',['NumericalSchemes',['../d2/d76/struct_v_m2_d_1_1_numerical_schemes.html',1,'VM2D']]],
+  ['nummatrix_5',['nummatrix',['../db/d1e/classnummatrix.html',1,'nummatrix&lt; T, n, m &gt;'],['../da/d3c/class_v_mlib_1_1nummatrix.html',1,'VMlib::nummatrix&lt; T, n, m &gt;']]],
+  ['numvector_6',['numvector',['../d0/d88/classnumvector.html',1,'numvector&lt; T, n &gt;'],['../d6/dd4/class_v_mlib_1_1numvector.html',1,'VMlib::numvector&lt; T, n &gt;']]],
+  ['numvector_3c_20double_2c_202_20_3e_7',['numvector&lt; double, 2 &gt;',['../d6/dd4/class_v_mlib_1_1numvector.html',1,'VMlib']]],
+  ['numvector_3c_20double_2c_203_20_3e_8',['numvector&lt; double, 3 &gt;',['../d6/dd4/class_v_mlib_1_1numvector.html',1,'VMlib']]],
+  ['numvector_3c_20double_2c_204_20_3e_9',['numvector&lt; double, 4 &gt;',['../d6/dd4/class_v_mlib_1_1numvector.html',1,'VMlib']]],
+  ['numvector_3c_20float_2c_202_20_3e_10',['numvector&lt; float, 2 &gt;',['../d6/dd4/class_v_mlib_1_1numvector.html',1,'VMlib']]],
+  ['numvector_3c_20int_2c_202_20_3e_11',['numvector&lt; int, 2 &gt;',['../d6/dd4/class_v_mlib_1_1numvector.html',1,'VMlib']]]
 ];

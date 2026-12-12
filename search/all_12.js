@@ -1,7 +1,7 @@
 var searchData=
 [
   ['r_0',['R',['../d2/dc5/class_v_m2_d_1_1_beam.html#a528b54fea8cc31ef6d92f2727465a4bf',1,'VM2D::Beam']]],
-  ['r_1',['r',['../d0/de1/class_v_mlib_1_1_vortex2_d.html#abeef4aba275fe1bd270a360ee86e99a2',1,'VMlib::Vortex2D::r()'],['../d0/de1/class_v_mlib_1_1_vortex2_d.html#adf59f23cadf61dfadd9e36d4cf0181a5',1,'VMlib::Vortex2D::r() const'],['../db/d36/class_vortex2_d.html#abeef4aba275fe1bd270a360ee86e99a2',1,'Vortex2D::r()'],['../db/d36/class_vortex2_d.html#adf59f23cadf61dfadd9e36d4cf0181a5',1,'Vortex2D::r() const']]],
+  ['r_1',['r',['../d3/d29/structnbr_1_1_particle.html#a3dfc5fa4bdb03322c5b65f033cc4591b',1,'nbr::Particle::r'],['../d0/de1/class_v_mlib_1_1_vortex2_d.html#abeef4aba275fe1bd270a360ee86e99a2',1,'VMlib::Vortex2D::r()'],['../d0/de1/class_v_mlib_1_1_vortex2_d.html#adf59f23cadf61dfadd9e36d4cf0181a5',1,'VMlib::Vortex2D::r() const'],['../db/d36/class_vortex2_d.html#abeef4aba275fe1bd270a360ee86e99a2',1,'Vortex2D::r()'],['../db/d36/class_vortex2_d.html#adf59f23cadf61dfadd9e36d4cf0181a5',1,'Vortex2D::r() const']]],
   ['r_5f_2',['r_',['../dd/d6e/class_v_m2_d_1_1_airfoil_geometry.html#a0f4159d7929f40fcf07eb347464a6cca',1,'VM2D::AirfoilGeometry']]],
   ['radiuses_3',['radiuses',['../df/db0/gamma_circ_8h.html#a20bd3240ebe02f2925ff20ea982c3218',1,'gammaCirc.h']]],
   ['radix_4',['RADIX',['../d7/d47/class_v_m2_d_1_1_optimized_radix_sorter.html#adade1e82f06c9adc1cd4d1dceb9faf65',1,'VM2D::OptimizedRadixSorter::RADIX'],['../d7/d47/class_v_m2_d_1_1_optimized_radix_sorter.html#adade1e82f06c9adc1cd4d1dceb9faf65',1,'VM2D::OptimizedRadixSorter&lt; ValueType * &gt;::RADIX']]],
@@ -49,7 +49,10 @@ var searchData=
   ['rotatez_46',['RotateZ',['../dc/d2f/classfmm_1_1_fast_multipole3d.html#a64c1d04fbddecf2d8a8c7c27a962ff9b',1,'fmm::FastMultipole3d::RotateZ(const complex_value *a, const std::vector&lt; std::complex&lt; double &gt; &gt; &amp;rotation_exp, complex_value *b)'],['../dc/d2f/classfmm_1_1_fast_multipole3d.html#a02909d8c23f9b8f0c13114e797b65c5f',1,'fmm::FastMultipole3d::RotateZ(complex_value *a, const std::vector&lt; std::complex&lt; double &gt; &gt; &amp;rotation_exp)']]],
   ['rotation_5fexponents_47',['rotation_exponents',['../d7/d6f/namespacefmm_1_1detail.html#a6a8e10e1e0463f6167e5a97fd8cf50ad',1,'fmm::detail']]],
   ['rotationangle_48',['RotationAngle',['../d6/de3/class_v_m2_d_1_1_mechanics_rigid_given_law.html#a4e4cab188f5c893fbc7b89bfc0123018',1,'VM2D::MechanicsRigidGivenLaw']]],
-  ['rsort_5fparallel_49',['RSort_Parallel',['../d8/d27/namespaceknn_new.html#a27dde53adbbd808d368822d0c6db049a',1,'knnNew']]],
-  ['runconveyer_50',['RunConveyer',['../d1/d71/class_v_mlib_1_1_queue.html#aa0f54c8dcf235163df8bf0a4a691de99',1,'VMlib::Queue']]],
-  ['running_51',['running',['../dd/d9a/namespace_v_mlib.html#aaa724aedd18327e8572cb1768eefdf50a75101dcdfc88455bcafc9e53e0b06689',1,'VMlib']]]
+  ['rout_49',['rOut',['../d1/d09/structnbr_1_1_params.html#a88c467712ecbcfda3786846605ffbdbb',1,'nbr::Params']]],
+  ['routstride_50',['rOutStride',['../d1/d09/structnbr_1_1_params.html#ab436aaab67d78a869b2821119a2a5161',1,'nbr::Params']]],
+  ['rsort_5fparallel_51',['RSort_Parallel',['../d8/d27/namespaceknn_new.html#a27dde53adbbd808d368822d0c6db049a',1,'knnNew']]],
+  ['run_52',['run',['../d3/d01/classnbr_1_1_neighbor_search_c_p_u.html#aa756338078332b094bdcc61f6bfcaee5',1,'nbr::NeighborSearchCPU']]],
+  ['runconveyer_53',['RunConveyer',['../d1/d71/class_v_mlib_1_1_queue.html#aa0f54c8dcf235163df8bf0a4a691de99',1,'VMlib::Queue']]],
+  ['running_54',['running',['../dd/d9a/namespace_v_mlib.html#aaa724aedd18327e8572cb1768eefdf50a75101dcdfc88455bcafc9e53e0b06689',1,'VMlib']]]
 ];

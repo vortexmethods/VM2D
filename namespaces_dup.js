@@ -70,6 +70,7 @@ var namespaces_dup =
       [ "RSort_Parallel", "d8/d27/namespaceknn_new.html#a27dde53adbbd808d368822d0c6db049a", null ],
       [ "twoPowCodeLengthVar", "d8/d27/namespaceknn_new.html#a9efb3a651ceb85360016dafd21217c51", null ]
     ] ],
+    [ "nbr", "d5/d05/namespacenbr.html", "d5/d05/namespacenbr" ],
     [ "VM2D", "d9/dd7/namespace_v_m2_d.html", "d9/dd7/namespace_v_m2_d" ],
     [ "VMlib", "dd/d9a/namespace_v_mlib.html", "dd/d9a/namespace_v_mlib" ]
 ];

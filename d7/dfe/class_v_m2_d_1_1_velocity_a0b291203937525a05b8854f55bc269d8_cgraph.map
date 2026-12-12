@@ -1,16 +1,19 @@
 <map id="VM2D::Velocity::CalcConvVelo" name="VM2D::Velocity::CalcConvVelo">
-<area shape="rect" id="Node000001" title="Вычисление конвективных скоростей вихрей и виртуальных вихрей в вихревом следе, а также в точках wake..." alt="" coords="5,67,222,94"/>
-<area shape="rect" id="Node000002" href="$d7/dfe/class_v_m2_d_1_1_velocity.html#a4582d8fa871656d4bd81055cacd95abc" title="Вычисление конвективных скоростей и радиусов вихревых доменов в заданном наборе точек от следа" alt="" coords="501,9,708,54"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="139,64,197,36,233,23,269,13,324,5,380,3,488,11,483,12,380,8,324,10,270,18,234,28,199,41,141,69"/>
-<area shape="rect" id="Node000003" href="$d7/dfe/class_v_m2_d_1_1_velocity.html#a7db1bf6a854f696d853cce0111063813" title="Вычисление скоростей в точках wakeVP." alt="" coords="270,28,453,72"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="221,65,257,62,252,64,223,70"/>
-<area shape="rect" id="Node000004" href="$d9/d54/class_v_mlib_1_1vm_timer.html#a9a2edffcbf01cfab7f70422ce60391be" title="Запуск (первый или повторный) счетчика времени" alt="" coords="280,96,443,124"/>
-<area shape="poly" id="edge4_Node000001_Node000004" title=" " alt="" coords="222,91,267,98,262,99,222,96"/>
-<area shape="rect" id="Node000006" href="$d9/d54/class_v_mlib_1_1vm_timer.html#a320206c4467fa80d013de7a8d9fde1d5" title="Останов работающего счетчика времени" alt="" coords="281,148,442,176"/>
-<area shape="poly" id="edge7_Node000001_Node000006" title=" " alt="" coords="154,92,271,133,298,143,292,143,269,138,153,98"/>
-<area shape="poly" id="edge3_Node000003_Node000002" title=" " alt="" coords="453,40,488,40,483,41,454,46"/>
-<area shape="rect" id="Node000005" href="$d9/d54/class_v_mlib_1_1vm_timer.html#a66ab074918381d084d6bb49fd66474ed" title=" " alt="" coords="508,115,701,142"/>
-<area shape="poly" id="edge5_Node000004_Node000005" title=" " alt="" coords="443,114,496,120,490,120,443,119"/>
-<area shape="poly" id="edge6_Node000005_Node000005" title=" " alt="" coords="563,113,556,106,562,96,578,90,605,88,633,91,650,100,645,99,632,96,605,93,579,95,565,100,562,106,568,115"/>
-<area shape="poly" id="edge8_Node000006_Node000005" title=" " alt="" coords="442,148,490,144,496,144,443,154"/>
+<area shape="rect" id="Node000001" title="Вычисление конвективных скоростей вихрей и виртуальных вихрей в вихревом следе, а также в точках wake..." alt="" coords="5,120,222,148"/>
+<area shape="rect" id="Node000002" href="$d7/dfe/class_v_m2_d_1_1_velocity.html#a4582d8fa871656d4bd81055cacd95abc" title="Вычисление конвективных скоростей и радиусов вихревых доменов в заданном наборе точек от следа" alt="" coords="506,5,713,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="130,118,188,76,227,54,269,37,324,24,381,17,492,16,487,18,382,22,325,29,270,42,230,59,191,80,133,122"/>
+<area shape="rect" id="Node000003" href="$d7/dfe/class_v_m2_d_1_1_velocity.html#a7db1bf6a854f696d853cce0111063813" title="Вычисление скоростей в точках wakeVP." alt="" coords="270,52,453,97"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="173,117,257,99,252,102,174,122"/>
+<area shape="rect" id="Node000004" href="$d7/dfe/class_v_m2_d_1_1_velocity.html#aa29f9241b7d695957c67f42564f207c6" title="FAST: Вычисление конвективных скоростей в заданном наборе точек от слоев вихрей и источников" alt="" coords="501,100,717,145"/>
+<area shape="poly" id="edge5_Node000001_Node000004" title=" " alt="" coords="222,129,487,123,484,128,222,134"/>
+<area shape="rect" id="Node000005" href="$d9/d54/class_v_mlib_1_1vm_timer.html#a9a2edffcbf01cfab7f70422ce60391be" title="Запуск (первый или повторный) счетчика времени" alt="" coords="280,171,443,199"/>
+<area shape="poly" id="edge6_Node000001_Node000005" title=" " alt="" coords="184,146,278,167,273,168,184,151"/>
+<area shape="rect" id="Node000007" href="$d9/d54/class_v_mlib_1_1vm_timer.html#a320206c4467fa80d013de7a8d9fde1d5" title="Останов работающего счетчика времени" alt="" coords="281,223,442,251"/>
+<area shape="poly" id="edge9_Node000001_Node000007" title=" " alt="" coords="141,146,200,176,271,208,294,218,289,218,269,213,198,181,140,151"/>
+<area shape="poly" id="edge3_Node000003_Node000002" title=" " alt="" coords="453,54,493,49,488,51,454,60"/>
+<area shape="poly" id="edge4_Node000003_Node000004" title=" " alt="" coords="453,89,488,98,483,99,454,95"/>
+<area shape="rect" id="Node000006" href="$d9/d54/class_v_mlib_1_1vm_timer.html#a66ab074918381d084d6bb49fd66474ed" title=" " alt="" coords="513,202,705,230"/>
+<area shape="poly" id="edge7_Node000005_Node000006" title=" " alt="" coords="444,192,500,202,495,202,444,198"/>
+<area shape="poly" id="edge8_Node000006_Node000006" title=" " alt="" coords="567,200,560,193,566,183,582,177,609,175,638,178,655,187,650,186,637,183,609,180,583,182,569,187,565,193,572,202"/>
+<area shape="poly" id="edge10_Node000007_Node000006" title=" " alt="" coords="442,227,495,225,500,225,443,233"/>
 </map>

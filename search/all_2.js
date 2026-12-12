@@ -28,8 +28,9 @@ var searchData=
   ['bounddenom_25',['boundDenom',['../dd/d9a/namespace_v_mlib.html#ab2f8c946d498827f7f4827b538690fa3',1,'VMlib']]],
   ['box_26',['box',['../d3/d36/class_v_m2_d_1_1_neighbor_tree.html#a49b87c3912d717ee34dd7d375c3ae7bb',1,'VM2D::NeighborTree']]],
   ['box_5fextent_27',['box_extent',['../db/d0f/namespacefmm.html#a12b46965bad4abfbdaa23151827b0b47',1,'fmm::box_extent(const std::vector&lt; particle&lt; point, value &gt; &gt; &amp;particles)'],['../db/d0f/namespacefmm.html#a722031042d609d30b89d029bd45723d8',1,'fmm::box_extent(const std::vector&lt; particle&lt; point2d, value &gt; &gt; &amp;particles)'],['../db/d0f/namespacefmm.html#afc4f3f84052e7a0728144f9770828a11',1,'fmm::box_extent(const std::vector&lt; particle&lt; point3d, value &gt; &gt; &amp;particles)']]],
-  ['bufcurrentsol_28',['bufcurrentSol',['../d6/d76/class_v_m2_d_1_1_gmres_solver.html#a10fdfc22844dabae195763ad66fcebeb',1,'VM2D::GmresSolver']]],
-  ['bufnewsol_29',['bufnewSol',['../d6/d76/class_v_m2_d_1_1_gmres_solver.html#a8c84eddbabd21732fc4cb416b0fd0787',1,'VM2D::GmresSolver']]],
-  ['build_30',['Build',['../d3/d36/class_v_m2_d_1_1_neighbor_tree.html#a5f3dae780ebcc6252c9002deb4abe459',1,'VM2D::NeighborTree::Build()'],['../dd/d7e/class_v_m2_d_1_1_cpu_tree_info.html#a48305b940dfdf549177fea73a071ad58',1,'VM2D::CpuTreeInfo::Build()']]],
-  ['bw_31',['bw',['../db/d0e/class_v_m2_d_1_1_mechanics_rigid_oscill_part.html#ae0cc4aecda12c08321cefcef428c57da',1,'VM2D::MechanicsRigidOscillPart']]]
+  ['boxboxdist2_28',['boxBoxDist2',['../d2/d4a/namespacenbr_1_1detail.html#a520c7f48c1a4afe30b0f1fe83299a46e',1,'nbr::detail']]],
+  ['bufcurrentsol_29',['bufcurrentSol',['../d6/d76/class_v_m2_d_1_1_gmres_solver.html#a10fdfc22844dabae195763ad66fcebeb',1,'VM2D::GmresSolver']]],
+  ['bufnewsol_30',['bufnewSol',['../d6/d76/class_v_m2_d_1_1_gmres_solver.html#a8c84eddbabd21732fc4cb416b0fd0787',1,'VM2D::GmresSolver']]],
+  ['build_31',['Build',['../d3/d36/class_v_m2_d_1_1_neighbor_tree.html#a5f3dae780ebcc6252c9002deb4abe459',1,'VM2D::NeighborTree::Build()'],['../dd/d7e/class_v_m2_d_1_1_cpu_tree_info.html#a48305b940dfdf549177fea73a071ad58',1,'VM2D::CpuTreeInfo::Build()']]],
+  ['bw_32',['bw',['../db/d0e/class_v_m2_d_1_1_mechanics_rigid_oscill_part.html#ae0cc4aecda12c08321cefcef428c57da',1,'VM2D::MechanicsRigidOscillPart']]]
 ];

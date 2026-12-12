@@ -19,6 +19,9 @@ var searchData=
   ['force_5feps5_16',['FORCE_EPS5',['../db/d0f/namespacefmm.html#abd19997a990fe37322d03c774045094e',1,'fmm']]],
   ['force_5feps6_17',['FORCE_EPS6',['../db/d0f/namespacefmm.html#a01217599333987672ea6b0d2d1a9c4dc',1,'fmm']]],
   ['forces_18',['forces',['../de/d4c/classfmm_1_1_fast_multipole.html#a0d1e214f5fd4b67764db458ee3528ce1',1,'fmm::FastMultipole::forces'],['../dc/d2f/classfmm_1_1_fast_multipole3d.html#aa60ae3bbf7d7d34f18d403dd5a858267',1,'fmm::FastMultipole3d::forces']]],
-  ['freevortexsheet_5f_19',['freeVortexSheet_',['../de/d8b/class_v_m2_d_1_1_sheet.html#a6e77c58df3adee189df56adcd0ffb501',1,'VM2D::Sheet']]],
-  ['fsi_20',['fsi',['../d2/dc5/class_v_m2_d_1_1_beam.html#ade4bf58ed1a981f41544f08b159222a0',1,'VM2D::Beam::fsi'],['../dc/d54/class_v_m2_d_1_1_mechanics_deformable.html#a79b5d0e5ec723fb603fb26660074e473',1,'VM2D::MechanicsDeformable::fsi']]]
+  ['format_19',['format',['../d6/d51/structnbr_1_1_neighbor_view.html#a962a70c774e5431e7e75202ed14950a4',1,'nbr::NeighborView']]],
+  ['freevortex_20',['freeVortex',['../dd/d7e/class_v_m2_d_1_1_cpu_tree_info.html#ae9e054f75233e0d24839b92b98353c1f',1,'VM2D::CpuTreeInfo']]],
+  ['freevortexlin_21',['freeVortexLin',['../dd/d7e/class_v_m2_d_1_1_cpu_tree_info.html#a6d6b52c4ef78731709eeb04d23286f39',1,'VM2D::CpuTreeInfo']]],
+  ['freevortexsheet_5f_22',['freeVortexSheet_',['../de/d8b/class_v_m2_d_1_1_sheet.html#a6e77c58df3adee189df56adcd0ffb501',1,'VM2D::Sheet']]],
+  ['fsi_23',['fsi',['../d2/dc5/class_v_m2_d_1_1_beam.html#ade4bf58ed1a981f41544f08b159222a0',1,'VM2D::Beam::fsi'],['../dc/d54/class_v_m2_d_1_1_mechanics_deformable.html#a79b5d0e5ec723fb603fb26660074e473',1,'VM2D::MechanicsDeformable::fsi']]]
 ];

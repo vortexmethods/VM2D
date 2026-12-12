@@ -1,9 +1,11 @@
 <map id="VMlib::boundDenom" name="VMlib::boundDenom">
-<area shape="rect" id="Node000001" title="Способ сглаживания скорости вихря (вихрь Рэнкина или вихрь Ламба)." alt="" coords="330,91,483,119"/>
+<area shape="rect" id="Node000001" title="Способ сглаживания скорости вихря (вихрь Рэнкина или вихрь Ламба)." alt="" coords="330,126,483,154"/>
 <area shape="rect" id="Node000002" href="$d9/dcc/class_v_m2_d_1_1_velocity_biot_savart.html#a0643eb95fff58c7587be23bff59d8165" title="Вычисление конвективных скоростей и радиусов вихревых доменов в заданном наборе точек от следа" alt="" coords="5,5,282,50"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="349,86,281,65,240,53,240,48,282,60,355,85"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="372,117,330,91,281,65,250,53,250,48,283,60,333,86,377,116"/>
 <area shape="rect" id="Node000003" href="$d4/d32/class_v_m2_d_1_1_velocity_barnes_hut.html#ab8d90fe8a6f6d0b6661c5f0e3db453b9" title=" " alt="" coords="31,74,256,136"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="311,106,257,108,256,102,316,104"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="311,128,257,123,256,117,316,127"/>
 <area shape="rect" id="Node000004" href="$d6/db8/class_v_m2_d_1_1_measure_v_p.html#ad8f6c6e4b4c51916bc8e47a0e7089b6d" title="Расчет поля давления" alt="" coords="27,160,260,188"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="356,124,282,150,229,163,228,157,281,145,351,125"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="312,153,254,162,253,157,317,151"/>
+<area shape="rect" id="Node000005" href="$dd/d7e/class_v_m2_d_1_1_cpu_tree_info.html#a54c767b897fbc45242eb7ac4db25e383" title=" " alt="" coords="36,213,251,274"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="367,160,283,202,249,215,247,210,281,197,362,162"/>
 </map>

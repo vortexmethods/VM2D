@@ -1,0 +1,54 @@
+<map id="VM2D::GmresSolver::GMRES" name="VM2D::GmresSolver::GMRES">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,256,166,301"/>
+<area shape="rect" id="Node000002" href="$d6/d76/class_v_m2_d_1_1_gmres_solver.html#acc696acad30c2f3cda695abc084e3962" title="Контроль невязки после выполнения очередной итерации GMRES." alt="" coords="230,5,390,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="92,255,108,214,133,162,168,108,212,60,220,56,217,60,215,64,172,111,138,164,113,216,97,256"/>
+<area shape="rect" id="Node000003" href="$d9/dd7/namespace_v_m2_d.html#a542c22d12fd209fd1fcdfc6aa163aeb4" title="Шаблонная функция вычисления евклидовой нормы вектора или списка" alt="" coords="259,98,361,126"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="99,255,145,195,176,163,212,136,245,123,242,127,215,141,180,167,149,199,104,257"/>
+<area shape="rect" id="Node000004" href="$d9/dd7/namespace_v_m2_d.html#aef3b950603075f7a2d2adfdfc3baccee" title="Шаблонная функция вычисления евклидовой нормы вектора или списка" alt="" coords="255,174,365,202"/>
+<area shape="poly" id="edge4_Node000001_Node000004" title=" " alt="" coords="124,254,166,231,213,211,241,202,238,206,215,215,169,236,128,257"/>
+<area shape="rect" id="Node000005" href="$d6/d76/class_v_m2_d_1_1_gmres_solver.html#a99ec18388a3e5830fc358382cdab4f03" title=" " alt="" coords="230,345,390,390"/>
+<area shape="poly" id="edge6_Node000001_Node000005" title=" " alt="" coords="137,298,215,331,233,339,228,340,213,335,138,304"/>
+<area shape="rect" id="Node000019" href="$d6/d76/class_v_m2_d_1_1_gmres_solver.html#a19952d70a259c7cf3179de40f20ddca0" title=" " alt="" coords="230,225,390,270"/>
+<area shape="poly" id="edge21_Node000001_Node000019" title=" " alt="" coords="165,265,216,259,212,262,168,270"/>
+<area shape="rect" id="Node000020" href="$d6/d76/class_v_m2_d_1_1_gmres_solver.html#ae7de87da9a7ff289c313feb917162170" title=" " alt="" coords="214,294,406,322"/>
+<area shape="poly" id="edge23_Node000001_Node000020" title=" " alt="" coords="165,286,200,292,196,295,167,291"/>
+<area shape="rect" id="Node000021" href="$d9/d54/class_v_mlib_1_1vm_timer.html#a9a2edffcbf01cfab7f70422ce60391be" title="Запуск (первый или повторный) счетчика времени" alt="" coords="228,470,392,498"/>
+<area shape="poly" id="edge25_Node000001_Node000021" title=" " alt="" coords="110,299,215,400,282,459,277,460,212,404,109,304"/>
+<area shape="rect" id="Node000023" href="$d9/d54/class_v_mlib_1_1vm_timer.html#a320206c4467fa80d013de7a8d9fde1d5" title="Останов работающего счетчика времени" alt="" coords="229,634,390,662"/>
+<area shape="poly" id="edge28_Node000001_Node000023" title=" " alt="" coords="99,298,149,392,216,508,292,621,286,621,211,510,145,394,98,304"/>
+<area shape="poly" id="edge3_Node000003_Node000003" title=" " alt="" coords="271,98,265,89,270,79,285,73,310,71,336,74,352,82,347,83,335,79,310,76,286,78,274,83,270,89,276,97"/>
+<area shape="poly" id="edge5_Node000004_Node000004" title=" " alt="" coords="271,174,265,165,270,155,285,149,310,147,336,150,352,158,347,159,335,155,310,152,286,154,274,159,270,165,276,173"/>
+<area shape="rect" id="Node000006" href="$dd/d9a/namespace_v_mlib.html#ac0d8bad43faeeb030657e096b22aa587" title="Вспомогательная функция вычисления угла между векторами" alt="" coords="498,234,602,262"/>
+<area shape="poly" id="edge7_Node000005_Node000006" title=" " alt="" coords="385,343,404,331,419,316,427,301,436,286,453,271,486,258,481,261,455,275,440,289,432,304,423,319,408,335,388,347"/>
+<area shape="rect" id="Node000008" href="$dd/d6e/class_v_m2_d_1_1_airfoil_geometry.html#af28cbb15d0708a577c265307d7de752e" title="Возврат количества панелей на профиле" alt="" coords="464,61,636,106"/>
+<area shape="poly" id="edge9_Node000005_Node000008" title=" " alt="" coords="389,344,404,331,422,305,429,278,430,252,427,226,425,199,426,172,434,145,452,117,458,114,454,118,456,120,438,147,431,173,430,199,433,225,435,252,434,279,426,307,408,335,392,348"/>
+<area shape="rect" id="Node000009" href="$dd/d6e/class_v_m2_d_1_1_airfoil_geometry.html#a6a15dfcd1ed92fb3f91a5252b49eff54" title="Возврат константной ссылки на вершину профиля" alt="" coords="464,285,636,330"/>
+<area shape="poly" id="edge10_Node000005_Node000009" title=" " alt="" coords="389,345,451,332,446,334,391,350"/>
+<area shape="rect" id="Node000010" href="$db/de9/class_v_m2_d_1_1_airfoil.html#a4784af2d43bf0754c8e2f2748047062d" title="Проверка, идет ли вершина i следом за вершиной j." alt="" coords="472,354,629,382"/>
+<area shape="poly" id="edge11_Node000005_Node000010" title=" " alt="" coords="390,365,458,367,454,369,391,370"/>
+<area shape="rect" id="Node000011" href="$d0/d88/classnumvector.html#a6bc3591c405e791a4dd542f53258e115" title="Геометрический поворот двумерного вектора на 90 градусов" alt="" coords="480,406,621,434"/>
+<area shape="poly" id="edge12_Node000005_Node000011" title=" " alt="" coords="390,382,470,401,465,403,391,388"/>
+<area shape="rect" id="Node000012" href="$d6/dd4/class_v_mlib_1_1numvector.html#a6bc3591c405e791a4dd542f53258e115" title="Геометрический поворот двумерного вектора на 90 градусов" alt="" coords="457,458,643,486"/>
+<area shape="poly" id="edge13_Node000005_Node000012" title=" " alt="" coords="348,388,399,416,455,443,478,453,473,453,453,447,396,421,348,393"/>
+<area shape="rect" id="Node000014" href="$dd/d9a/namespace_v_mlib.html#a4e941e31cd9aab62fe675e2bb5f20177" title="Вспомогательная функция вычисления логарифма отношения норм векторов" alt="" coords="491,510,609,538"/>
+<area shape="poly" id="edge15_Node000005_Node000014" title=" " alt="" coords="335,388,405,452,455,495,479,507,474,507,453,499,401,456,334,393"/>
+<area shape="rect" id="Node000015" href="$d0/d88/classnumvector.html#a8c8bd3c1e2a478e8b0b203c95dbefc64" title="Вычисление 2&#45;нормы (длины) вектора" alt="" coords="480,562,620,590"/>
+<area shape="poly" id="edge16_Node000005_Node000015" title=" " alt="" coords="340,388,375,419,408,457,423,483,430,506,438,526,456,547,469,557,464,557,452,551,433,529,424,507,418,485,404,460,371,423,339,393"/>
+<area shape="rect" id="Node000016" href="$d0/d88/classnumvector.html#a6f68eb11e99a7215635d90b410eec857" title="Вычисление квадрата нормы (длины) вектора" alt="" coords="476,614,624,642"/>
+<area shape="poly" id="edge17_Node000005_Node000016" title=" " alt="" coords="342,388,377,419,408,457,419,478,424,497,428,533,434,566,442,582,456,599,465,609,460,607,452,603,437,585,429,568,423,534,419,498,414,480,404,460,373,422,342,393"/>
+<area shape="rect" id="Node000017" href="$dd/d9a/namespace_v_mlib.html#ae84f073460aa989e218760a09e2be53f" title="Вспомогательная функция вычисления величины ." alt="" coords="494,130,607,158"/>
+<area shape="poly" id="edge18_Node000005_Node000017" title=" " alt="" coords="389,344,404,331,418,311,425,291,427,251,429,210,436,189,452,168,481,152,477,156,456,172,441,192,434,211,432,251,430,292,423,314,408,335,392,348"/>
+<area shape="rect" id="Node000018" href="$d0/d88/classnumvector.html#a8974f47ee5cf514aa6ac17b3af4daf62" title="Вычисление орта вектора или вектора заданной длины, коллинеарного данному" alt="" coords="488,182,612,210"/>
+<area shape="poly" id="edge20_Node000005_Node000018" title=" " alt="" coords="389,343,404,331,415,318,422,304,427,277,432,248,440,234,452,220,476,208,472,212,456,224,444,237,437,250,432,278,427,306,420,321,408,335,392,347"/>
+<area shape="rect" id="Node000007" href="$dd/d9a/namespace_v_mlib.html#a98540b7a51b343eb622b9bdc4749921d" title="Вычисление третьей компоненты векторного произведения" alt="" coords="747,182,856,210"/>
+<area shape="poly" id="edge8_Node000006_Node000007" title=" " alt="" coords="601,235,735,209,730,211,603,239"/>
+<area shape="rect" id="Node000013" href="$d6/dd4/class_v_mlib_1_1numvector.html#ab75a0adba8f83f46f694f8d54ce57898" title="Пустой конструктор" alt="" coords="694,458,909,486"/>
+<area shape="poly" id="edge14_Node000012_Node000013" title=" " alt="" coords="643,469,681,471,676,472,644,474"/>
+<area shape="poly" id="edge19_Node000017_Node000007" title=" " alt="" coords="607,153,735,181,730,182,608,158"/>
+<area shape="poly" id="edge22_Node000019_Node000008" title=" " alt="" coords="388,223,404,211,421,188,427,165,434,141,452,117,460,113,456,117,456,120,439,143,433,166,426,191,408,215,391,227"/>
+<area shape="poly" id="edge24_Node000020_Node000008" title=" " alt="" coords="389,291,404,280,419,261,427,242,428,201,430,159,437,138,452,117,458,114,455,118,456,120,442,140,435,160,434,201,432,243,424,264,408,284,393,295"/>
+<area shape="rect" id="Node000022" href="$d9/d54/class_v_mlib_1_1vm_timer.html#a66ab074918381d084d6bb49fd66474ed" title=" " alt="" coords="454,690,646,718"/>
+<area shape="poly" id="edge26_Node000021_Node000022" title=" " alt="" coords="321,495,375,567,413,611,456,651,504,683,498,682,452,655,409,615,371,571,319,500"/>
+<area shape="poly" id="edge27_Node000022_Node000022" title=" " alt="" coords="509,688,502,681,508,671,524,665,550,663,578,666,595,675,590,674,577,671,550,668,525,670,511,675,508,681,514,690"/>
+<area shape="poly" id="edge29_Node000023_Node000022" title=" " alt="" coords="373,659,476,686,470,686,372,665"/>
+</map>

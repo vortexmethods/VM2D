@@ -2,6 +2,7 @@ var class_v_m2_d_1_1_gmres_solver =
 [
     [ "GmresSolver", "d6/d76/class_v_m2_d_1_1_gmres_solver.html#ac35dbd0b0a044f9496176b236d5705d4", null ],
     [ "~GmresSolver", "d6/d76/class_v_m2_d_1_1_gmres_solver.html#a0413d21211a293c77ca01df58e4c5dc6", null ],
+    [ "GMRES", "d6/d76/class_v_m2_d_1_1_gmres_solver.html#ac7dfbe8d6eb120af401c6ccaf5fe9de1", null ],
     [ "GMRES_Direct", "d6/d76/class_v_m2_d_1_1_gmres_solver.html#acdc2e139255c5d681d00b8e8d0c575dd", null ],
     [ "IterRot", "d6/d76/class_v_m2_d_1_1_gmres_solver.html#acc696acad30c2f3cda695abc084e3962", null ],
     [ "PreCalculateCoef", "d6/d76/class_v_m2_d_1_1_gmres_solver.html#a99ec18388a3e5830fc358382cdab4f03", null ],

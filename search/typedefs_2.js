@@ -1,10 +1,5 @@
 var searchData=
 [
-  ['mapvec_0',['MapVec',['../df/d46/_gmres2_d_8cpp.html#ac8c9c8a088f2b60c25132b410c1d7e71',1,'Gmres2D.cpp']]],
-  ['matrix3d_1',['Matrix3d',['../db/d0f/namespacefmm.html#a09e6dff282424080aab8a5fc56a25824',1,'fmm']]],
-  ['mortontree2d_2',['MortonTree2d',['../db/d0f/namespacefmm.html#a8179f7e4d34a03e488d07f4ed8b196ab',1,'fmm']]],
-  ['mortontree3d_3',['MortonTree3d',['../db/d0f/namespacefmm.html#ad179d58ab2ff2b81db38477650f3f1f8',1,'fmm']]],
-  ['mortontree3d3_4',['MortonTree3d3',['../db/d0f/namespacefmm.html#aecc5dc7c64b743e3ab555b83f80b20d2',1,'fmm']]],
-  ['mortontree_5ft_5',['MortonTree_t',['../dc/d2f/classfmm_1_1_fast_multipole3d.html#a925df53282f348bd558c88f660e9b2ac',1,'fmm::FastMultipole3d']]],
-  ['ms_6',['ms',['../d9/d54/class_v_mlib_1_1vm_timer.html#a4d1bbb8860cc8f997e6eea18490cadcb',1,'VMlib::vmTimer']]]
+  ['enable_5fif_5fnot_5ftrivially_5fcopyable_0',['enable_if_not_trivially_copyable',['../d9/dd7/namespace_v_m2_d.html#aa15bf9ba4057047dff0eb61e3ba2529c',1,'VM2D']]],
+  ['enable_5fif_5ftrivially_5fcopyable_1',['enable_if_trivially_copyable',['../d9/dd7/namespace_v_m2_d.html#af229f6399774d175294ce7ea0a691a06',1,'VM2D']]]
 ];

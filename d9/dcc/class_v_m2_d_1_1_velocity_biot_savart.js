@@ -15,6 +15,7 @@ var class_v_m2_d_1_1_velocity_biot_savart =
     [ "CalcDiffVeloI1I2ToWakeFromWakeFast", "d9/dcc/class_v_m2_d_1_1_velocity_biot_savart.html#a2e63fcf3137a3ba3e76281cf957f17df", null ],
     [ "CalcOmegaFromWakeFast", "d9/dcc/class_v_m2_d_1_1_velocity_biot_savart.html#a618a6b0a835b7af4b939a9fb4509bec6", null ],
     [ "CalcVeloToWakeVP", "d9/dcc/class_v_m2_d_1_1_velocity_biot_savart.html#a7db1bf6a854f696d853cce0111063813", null ],
+    [ "CPUCalcConvVeloToSetOfPointsFromSheets", "d9/dcc/class_v_m2_d_1_1_velocity_biot_savart.html#aa29f9241b7d695957c67f42564f207c6", null ],
     [ "CPUGetFASTWakeInfluenceToRhs", "d9/dcc/class_v_m2_d_1_1_velocity_biot_savart.html#ade0ec792b319d0b83768837d45a4721e", null ],
     [ "FillRhs", "d9/dcc/class_v_m2_d_1_1_velocity_biot_savart.html#a8e027316baed640996e3f6eee9892139", null ],
     [ "GetWakeInfluenceToRhs", "d9/dcc/class_v_m2_d_1_1_velocity_biot_savart.html#a1ab2bf9266453b4a096dfd432c5a8b87", null ],
